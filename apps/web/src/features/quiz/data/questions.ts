@@ -1,5 +1,8 @@
 import type { Question } from "../types";
 import { sourceId } from "../types";
+import { ACE_COMPREHENSIVE_1 } from "./ace-comprehensive-1";
+import { ACE_COMPREHENSIVE_2 } from "./ace-comprehensive-2";
+import { ACE_COMPREHENSIVE_3 } from "./ace-comprehensive-3";
 import { ACE_MOCK_1 } from "./ace-mock-1";
 import { ACE_MOCK_2 } from "./ace-mock-2";
 import { ACE_MOCK_3 } from "./ace-mock-3";
@@ -236,6 +239,24 @@ export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
     exam: "ACE",
     label: "模擬試験10（見落としやすい機能）",
     questions: ACE_MOCK_10,
+  },
+  {
+    id: "ace-comprehensive-1",
+    exam: "ACE",
+    label: "総合問題1",
+    questions: ACE_COMPREHENSIVE_1,
+  },
+  {
+    id: "ace-comprehensive-2",
+    exam: "ACE",
+    label: "総合問題2",
+    questions: ACE_COMPREHENSIVE_2,
+  },
+  {
+    id: "ace-comprehensive-3",
+    exam: "ACE",
+    label: "総合問題3",
+    questions: ACE_COMPREHENSIVE_3,
   },
   { id: "gaip-term-1", exam: "GAIP", label: "用語問題1", questions: GAIP_TERM_1 },
   { id: "gaip-mock-1", exam: "GAIP", label: "模擬試験1", questions: GAIP_MOCK_1 },
