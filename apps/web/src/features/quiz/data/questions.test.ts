@@ -478,6 +478,91 @@ describe("問題データ", () => {
     },
   );
 
+  it.each([1, 2, 3])(
+    "ACE 総合問題%dは50問で、セクション配分・複数選択・選択肢の文字数バランスがそろっている",
+    (no) => {
+      // 模擬試験と同じく 10・15・15・10 の配分（各セクションに複数選択 2 問）とし、
+      // さらに「正解だけ文字数が極端に長くて見分けがつく」状態を防ぐため長さの偏りも検査する。
+      const set = QUESTION_SETS.find((candidate) => candidate.id === `ace-comprehensive-${no}`);
+      expect(set).toBeDefined();
+      if (!set) {
+        return;
+      }
+      expect(set.questions).toHaveLength(50);
+      const expected = [10, 15, 15, 10];
+      for (const [index, count] of expected.entries()) {
+        const questions = set.questions.filter((question) =>
+          question.field.startsWith(`セクション${index + 1} `),
+        );
+        expect(questions, `${set.id} のセクション${index + 1}`).toHaveLength(count);
+        expect(
+          questions.filter((question) => Array.isArray(question.answer)),
+          `${set.id} のセクション${index + 1} の複数選択`,
+        ).toHaveLength(2);
+      }
+      const texts = ALL.map((question) => question.text);
+      let singleCount = 0;
+      let longestIsCorrect = 0;
+      let sumSingleCorrect = 0;
+      let sumSingleWrong = 0;
+      let sumMultiCorrect = 0;
+      let sumMultiWrong = 0;
+      for (const question of set.questions) {
+        expect(
+          texts.filter((text) => text === question.text),
+          nameOf(question),
+        ).toHaveLength(1);
+        expect(question.choices, nameOf(question)).toHaveLength(4);
+        const lengths = question.choices.map((choice) => choice.text.length);
+        if (Array.isArray(question.answer)) {
+          expect(question.answer, nameOf(question)).toHaveLength(2);
+          expect(question.text, nameOf(question)).toMatch(/2つ選べ。$/);
+          const correctSet = new Set(question.answer);
+          const correctLens = lengths.filter((_, idx) => correctSet.has(idx));
+          const wrongLens = lengths.filter((_, idx) => !correctSet.has(idx));
+          const wrongAvg = wrongLens.reduce((a, b) => a + b, 0) / wrongLens.length;
+          for (const len of correctLens) {
+            expect(len / wrongAvg, `${nameOf(question)} の複数選択の文字数比`).toBeLessThanOrEqual(
+              1.18,
+            );
+          }
+          sumMultiCorrect += correctLens.reduce((a, b) => a + b, 0) / correctLens.length;
+          sumMultiWrong += wrongAvg;
+          continue;
+        }
+        expect(question.text, nameOf(question)).not.toMatch(/つ選べ/);
+        singleCount += 1;
+        const correctLen = lengths[question.answer] ?? 0;
+        const wrongAvg =
+          lengths.filter((_, idx) => idx !== question.answer).reduce((a, b) => a + b, 0) / 3;
+        expect(correctLen / wrongAvg, `${nameOf(question)} の文字数比`).toBeLessThanOrEqual(1.2);
+        if (correctLen >= Math.max(...lengths)) {
+          longestIsCorrect += 1;
+        }
+        sumSingleCorrect += correctLen;
+        sumSingleWrong += wrongAvg;
+      }
+      // 正解が最長（同率含む）になる割合は 35% 以下、平均文字数比は 0.93〜1.07 に収める。
+      expect(longestIsCorrect / singleCount, `${set.id} の正解最長率`).toBeLessThanOrEqual(0.35);
+      expect(
+        sumSingleCorrect / sumSingleWrong,
+        `${set.id} の単一選択平均文字数比`,
+      ).toBeGreaterThanOrEqual(0.93);
+      expect(
+        sumSingleCorrect / sumSingleWrong,
+        `${set.id} の単一選択平均文字数比`,
+      ).toBeLessThanOrEqual(1.07);
+      expect(
+        sumMultiCorrect / sumMultiWrong,
+        `${set.id} の複数選択平均文字数比`,
+      ).toBeGreaterThanOrEqual(0.92);
+      expect(
+        sumMultiCorrect / sumMultiWrong,
+        `${set.id} の複数選択平均文字数比`,
+      ).toBeLessThanOrEqual(1.08);
+    },
+  );
+
   it("応用情報の午後は、どの設問も事例を持ち、1 つの事例に 6 問ずつ続く", () => {
     // 事例は設問ごとに同じ値を持たせている。ランダム出題で 1 問だけ引かれても読めるようにするため。
     // 書き足したときに事例を付け忘れたり、別の事例の設問が途中に紛れ込んだりしないよう押さえておく。
