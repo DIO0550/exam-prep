@@ -479,6 +479,7 @@ describe("問題データ", () => {
   );
 
   it.each([
+    "ace-mock-8",
     "ace-mock-9",
     "ace-mock-10",
     "ace-comprehensive-1",
