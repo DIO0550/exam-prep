@@ -32,6 +32,7 @@ export type Screen =
   | "review"
   | "vocab"
   | "pm-past"
+  | "sc-pm-past"
   | "db-drill"
   | "nw-drill"
   | PmDrillScreen;

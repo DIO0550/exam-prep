@@ -13,11 +13,8 @@ export type Era = "令和" | "平成";
  * 呼んでいる。出典表記は原本に合わせる決まりなので、秋期に寄せずに別の値で持つ。
  */
 export type Term = "haru" | "aki" | "oct";
-/**
- * 時間区分。応用情報の午前は 1 つだけなので "am"。高度試験と支援士の午前は I と II に分かれ、
- * 午前 I は応用情報の午前から選んだ共通問題なので、専門分野の午前 II だけを "am2" で持つ。
- */
-export type Section = "am" | "am2" | "pm";
+/** 支援士は令和5年度春期まで午後Ⅰ・Ⅱ、同年度秋期から午後。 */
+export type Section = "am" | "am1" | "am2" | "pm" | "pm1" | "pm2";
 
 /**
  * 出典。問題 ID と出典表記の両方をここから機械的に作る。
@@ -72,7 +69,14 @@ const EXAM_NAMES: Record<ExamCode, string> = {
 
 const TERM_NAMES: Record<Term, string> = { haru: "春期", aki: "秋期", oct: "10月" };
 // 午前Ⅱ はローマ数字の Ⅱ（U+2161）。IPA の問題冊子と解答例の表記に合わせる。
-const SECTION_NAMES: Record<Section, string> = { am: "午前", am2: "午前Ⅱ", pm: "午後" };
+const SECTION_NAMES: Record<Section, string> = {
+  am: "午前",
+  am1: "午前Ⅰ",
+  am2: "午前Ⅱ",
+  pm: "午後",
+  pm1: "午後Ⅰ",
+  pm2: "午後Ⅱ",
+};
 
 /**
  * 出典表記に出す年。元年は「1年度」ではなく「元年度」と書く。
@@ -151,6 +155,8 @@ export type Choice = {
 
 /** 問題文に添えられるもの。図は原本切り出し、表と箇条書きは HTML で組む（docs 3.5）。 */
 export type Stem = {
+  /** 本文と選択肢を含む原本は、別タブでも読めるようにする。 */
+  fullPage?: boolean;
   image?: QuestionImage;
   list?: { title?: string; items: string[] };
   /** headers は省略可。原本に見出し行が無い表を、見出しを捏造せずに持つため。 */

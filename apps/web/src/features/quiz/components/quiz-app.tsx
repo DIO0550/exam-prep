@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 
 import { BackupPanel } from "@/features/backup/components/backup-panel";
 import { exportAll, exportSet, importBackup } from "@/features/backup/restore";
-import { AP_PAST_BACKUP_SET } from "@/features/backup/scopes";
+import { pastBackupFor, quizBackupLabel } from "@/features/backup/scopes";
 import { downloadBackup, readBackupFile } from "@/features/backup/transfer";
 import { DbDrillApp } from "@/features/db-drill/components/db-drill-app";
 import { dbDrillStore } from "@/features/db-drill/store";
@@ -54,7 +54,7 @@ import { WeakPicker } from "./weak-picker";
  * 学習ホームに出す 1 問あたりの目安（秒）。載せていない試験は 90 秒。
  * 応用情報の午後は 150 分で 5 問（1 問 30 分）、1 問に設問が 8〜10 個ほどなので、1 設問 3 分と見る。
  */
-const SECONDS_PER_QUESTION: Record<string, number> = { GAIP: 60, APPM: 180 };
+const SECONDS_PER_QUESTION: Record<string, number> = { GAIP: 60, APPM: 180, SC1: 100, SC: 96 };
 
 /**
  * 「学習記録を消す」で消すもの。メモも本人がこのブラウザに残したものなので一緒に消す。
@@ -88,6 +88,7 @@ export const QuizApp = () => {
   const exam = EXAMS[examIndex] ?? EXAMS[0];
   // 「出題する回」には、選んでいる試験の問題集だけを並べる。
   const setOptions = questionSetsOf(exam.code);
+  const past = pastBackupFor(exam.code);
   // 全回をまたいだ解き直しに使う、選んでいる試験のすべての問題。
   const examQuestions = useMemo(
     () => questionSetsOf(exam.code).flatMap((set) => set.questions),
@@ -107,7 +108,8 @@ export const QuizApp = () => {
   };
   // 応用情報 午後の過去問ページと穴埋めドリルは、試験の一覧の「応用情報技術者試験 午後」の下に置く。
   // 問題集ではないので、開いている間はどの試験も選択中にしない。
-  const pmPastOpen = session.screen === "pm-past";
+  const scPastOpen = session.screen === "sc-pm-past";
+  const pmPastOpen = session.screen === "pm-past" || scPastOpen;
   const dbDrillOpen = session.screen === "db-drill";
   const nwDrillOpen = session.screen === "nw-drill";
   const pmDrillOpen = PM_DRILL_ORDER.find((id) => PM_DRILL_BOOKS[id].screen === session.screen);
@@ -138,7 +140,7 @@ export const QuizApp = () => {
           badge: "過去",
           name: "応用情報 午後 過去問",
           sub: "IPA の公開問題 ・ 記述式",
-          selected: pmPastOpen,
+          selected: session.screen === "pm-past",
           onSelect: () => session.setScreen("pm-past"),
         },
         // 穴埋めドリルは本試験の問番号の順（問1・4・5・6・10・11）に並べる。
@@ -162,6 +164,14 @@ export const QuizApp = () => {
         },
         pmDrillRow("sm"),
         pmDrillRow("audit"),
+        {
+          after: "SC",
+          badge: "過去",
+          name: "支援士 午後 過去問",
+          sub: "午後・午後Ⅰ・午後Ⅱ ・ 記述式",
+          selected: scPastOpen,
+          onSelect: () => session.setScreen("sc-pm-past"),
+        },
       ]}
     />
   );
@@ -172,7 +182,11 @@ export const QuizApp = () => {
 
   // 問題や画面が替わったら、右側を上まで戻してから見せる。
   const contentRef = useRef<HTMLDivElement>(null);
-  useScrollReset(contentRef, `${session.screen}:${session.index}`);
+  useScrollReset(
+    pmPastOpen ? null : contentRef,
+    `${session.screen}:${session.index}:${questionSet.id}`,
+    exam.code === "SC1" || exam.code === "SC",
+  );
 
   return (
     // 幅があるときは画面の高さに収め、サイドバーと右側をそれぞれスクロールさせる。
@@ -200,9 +214,9 @@ export const QuizApp = () => {
         {/* 単語帳は「どの回を解くか」と関係しないので、左右ともまるごと VocabApp に渡す。 */}
         {session.screen === "vocab" ? (
           <VocabApp />
-        ) : session.screen === "pm-past" ? (
+        ) : pmPastOpen ? (
           // 午後の過去問題は記述式なので、演習の画面とは別に組む。左の試験の一覧はそのまま出す。
-          <PmPastApp sidebar={sidebar} />
+          <PmPastApp key={session.screen} exam={scPastOpen ? "SC" : "AP"} sidebar={sidebar} />
         ) : session.screen === "db-drill" ? (
           // SQL・表の穴埋めドリルも、空欄に書いて答え合わせする形なので演習の画面とは別に組む。
           <DbDrillApp sidebar={sidebar} />
@@ -306,19 +320,15 @@ export const QuizApp = () => {
                             downloadBackup(
                               exportSet({
                                 id: questionSet.id,
-                                label: questionSet.label,
+                                label: quizBackupLabel(questionSet),
                                 questionIds: questionSet.questions.map((question) =>
                                   sourceId(question.source),
                                 ),
                               }),
                             )
                           }
-                          // 応用情報（午前）では、午後の過去問題も合わせた全部の回を 1 つにまとめて出せる。
-                          onExportApPast={
-                            exam.code === "AP"
-                              ? () => downloadBackup(exportSet(AP_PAST_BACKUP_SET))
-                              : undefined
-                          }
+                          pastLabel={past?.shortLabel}
+                          onExportPast={past ? () => downloadBackup(exportSet(past)) : undefined}
                           onRead={readBackupFile}
                           onImport={importBackup}
                         />

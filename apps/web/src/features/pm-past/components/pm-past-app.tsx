@@ -1,19 +1,20 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
-
+import { useRef, useState } from "react";
 import { SiteFooter } from "@/features/quiz/components/site-footer";
+import { useScrollReset } from "@/features/quiz/hooks/use-scroll-reset";
 
 import type { PmAnswers } from "../answers";
 import { usePmAnswers } from "../answers";
-import type { PmExam, PmProblem } from "../data";
+import type { PmExam, PmProblem, PmSection } from "../data";
 import { PM_EXAMS, PM_PROBLEMS, pmProblemId, pmSourceLabel } from "../data";
 import { gradeTranscript } from "../grading";
 import type { PmMarks } from "../marks";
 import { usePmMarks } from "../marks";
 import type { PmRecord } from "../record";
 import { summarize } from "../record";
+import { SC_PM_EXAMS } from "../sc-papers";
 import { pmRecordStore, usePmRecord } from "../store";
 import { PM_TRANSCRIPTS } from "../transcripts";
 import { PmPastBackup } from "./pm-past-backup";
@@ -24,7 +25,7 @@ import { ScoreInput } from "./score-input";
 const ALL = 0;
 
 /**
- * 応用情報 午後の過去問題。IPA の公開 PDF へのリンクと、解いた記録・自己採点の点数を並べる。
+ * 応用情報・支援士の午後の過去問題。IPA の公開 PDF へのリンクと、解いた記録・自己採点の点数を並べる。
  *
  * 問（分野）を選ぶと、その問だけを回をまたいで並べる。選択問題を決めるときに、
  * 分野ごとに何回解いて平均何点だったかを見比べられるようにするため。
@@ -32,7 +33,17 @@ const ALL = 0;
  * 左には演習と同じ試験の一覧（sidebar）を出す。書き起こした問を解いている間は、
  * 問題文と解答欄に幅を使うため出さない。
  */
-export const PmPastApp = ({ sidebar }: { sidebar?: ReactNode }) => {
+export const PmPastApp = ({
+  sidebar,
+  exam = "AP",
+}: {
+  sidebar?: ReactNode;
+  exam?: "AP" | "SC";
+}) => {
+  const sc = exam === "SC";
+  const exams = sc ? SC_PM_EXAMS : PM_EXAMS;
+  const [section, setSection] = useState<PmSection | "all">("all");
+  const visible = exams.filter((item) => section === "all" || item.section === section);
   const record = usePmRecord();
   const answers = usePmAnswers();
   const marks = usePmMarks();
@@ -42,13 +53,18 @@ export const PmPastApp = ({ sidebar }: { sidebar?: ReactNode }) => {
   // 解いている問の右に開くメモ。一覧に戻って別の問を開いても、開いたままにする（演習と同じ）。
   const [notesOpen, setNotesOpen] = useState(false);
   const problems = problemNo === ALL ? PM_PROBLEMS : PM_PROBLEMS.filter((p) => p.no === problemNo);
-  const total = PM_EXAMS.length * PM_PROBLEMS.length;
+  const total = exams.reduce((sum, item) => sum + item.problems.length, 0);
   const overall = summarize(
     record,
-    PM_EXAMS.flatMap((pmExam) => PM_PROBLEMS.map((problem) => pmProblemId(pmExam, problem.no))),
+    exams.flatMap((pmExam) => pmExam.problems.map((problem) => pmProblemId(pmExam, problem.no))),
   );
 
-  const openedTranscript = opened && PM_TRANSCRIPTS[pmProblemId(opened.pmExam, opened.problem.no)];
+  const listRef = useRef<HTMLDivElement>(null);
+  useScrollReset(listRef, opened, sc);
+
+  const openedTranscript =
+    opened?.problem.scan ??
+    (opened && PM_TRANSCRIPTS[pmProblemId(opened.pmExam, opened.problem.no)]);
   if (opened && openedTranscript) {
     return (
       <PmReader
@@ -66,7 +82,10 @@ export const PmPastApp = ({ sidebar }: { sidebar?: ReactNode }) => {
     <>
       {sidebar}
 
-      <div className="flex min-w-0 flex-1 flex-col md:flex-[999_1_520px] md:overflow-y-auto md:overscroll-contain">
+      <div
+        ref={listRef}
+        className="flex min-w-0 flex-1 flex-col md:flex-[999_1_520px] md:overflow-y-auto md:overscroll-contain"
+      >
         <main className="flex flex-1 justify-center px-7 pb-16">
           <div className="flex w-full max-w-[1000px] flex-col gap-6">
             <header className="flex flex-wrap items-baseline gap-3 border-line border-b pt-6 pb-3.5">
@@ -74,37 +93,43 @@ export const PmPastApp = ({ sidebar }: { sidebar?: ReactNode }) => {
                 午後 過去問
               </span>
               <h1 className="font-bold text-[17px] leading-[1.4] tracking-[0.01em]">
-                応用情報技術者試験 午後
+                {sc ? "情報処理安全確保支援士試験 午後" : "応用情報技術者試験 午後"}
               </h1>
               <span className="text-[11.5px] text-muted">
-                {PM_EXAMS.length}回分 ・ 解いた {overall.solved}/{total}問
-                {overall.average !== undefined && ` ・ 平均 ${overall.average}点`}
+                {new Set(exams.map((item) => item.pdfPrefix)).size}回分 ・ 解いた {overall.solved}/
+                {total}問{overall.average !== undefined && ` ・ 平均 ${overall.average}点`}
               </span>
             </header>
 
-            <section className="rounded-xl border border-line bg-panel px-5 py-4 text-read-sm text-ink-soft leading-[1.85]">
-              <p>
-                問題冊子と解答例は IPA が公開している PDF
-                を開いて使います。「このサイトで解く」がある問は、問題文を書き起こしてあり、左に問題文・右に解答欄を並べて解けます。
-                解き終えたら解答例と見比べて自己採点し、点数を記録してください。このサイトで解いた問は、解答欄ごとに
-                ○・△・× を付けると、正解の欄の割合（△
-                は半分）から点数の目安が入ります。記録はこのブラウザにだけ残ります。
-              </p>
-              <p className="mt-1.5 text-muted-soft">
-                問1（情報セキュリティ）は必須、問2〜11 から 4 問を選んで解答します。 午後の解答例は
-                IPA
-                が示した例で、唯一の正解ではありません。採点講評には出題の意図と、受験者のよくある誤りが書かれています。
-              </p>
-            </section>
+            {sc ? (
+              <ScFilter selected={section} onSelect={setSection} />
+            ) : (
+              <>
+                <section className="rounded-xl border border-line bg-panel px-5 py-4 text-read-sm text-ink-soft leading-[1.85]">
+                  <p>
+                    問題冊子と解答例は IPA が公開している PDF
+                    を開いて使います。「このサイトで解く」がある問は、問題文を書き起こしてあり、左に問題文・右に解答欄を並べて解けます。
+                    解き終えたら解答例と見比べて自己採点し、点数を記録してください。このサイトで解いた問は、解答欄ごとに
+                    ○・△・× を付けると、正解の欄の割合（△
+                    は半分）から点数の目安が入ります。記録はこのブラウザにだけ残ります。
+                  </p>
+                  <p className="mt-1.5 text-muted-soft">
+                    問1（情報セキュリティ）は必須、問2〜11 から 4 問を選んで解答します。
+                    午後の解答例は IPA
+                    が示した例で、唯一の正解ではありません。採点講評には出題の意図と、受験者のよくある誤りが書かれています。
+                  </p>
+                </section>
 
-            <PmFilter record={record} selected={problemNo} onSelect={setProblemNo} />
+                <PmFilter record={record} selected={problemNo} onSelect={setProblemNo} />
+              </>
+            )}
 
             <div className="flex flex-col gap-4">
-              {PM_EXAMS.map((pmExam) => (
+              {visible.map((pmExam) => (
                 <PmExamCard
                   key={pmExam.id}
                   pmExam={pmExam}
-                  problems={problems}
+                  problems={sc ? pmExam.problems : problems}
                   record={record}
                   answers={answers}
                   marks={marks}
@@ -113,7 +138,7 @@ export const PmPastApp = ({ sidebar }: { sidebar?: ReactNode }) => {
               ))}
             </div>
 
-            <PmPastBackup />
+            <PmPastBackup exams={exams} />
           </div>
         </main>
 
@@ -122,6 +147,42 @@ export const PmPastApp = ({ sidebar }: { sidebar?: ReactNode }) => {
     </>
   );
 };
+
+const SC_FORMATS = [
+  { section: "all", name: "すべて" },
+  { section: "pm", name: "午後（4問中2問）" },
+  { section: "pm1", name: "午後Ⅰ（3問中2問）" },
+  { section: "pm2", name: "午後Ⅱ（2問中1問）" },
+] as const;
+type ScFilterValue = (typeof SC_FORMATS)[number]["section"];
+
+const ScFilter = ({
+  selected,
+  onSelect,
+}: {
+  selected: ScFilterValue;
+  onSelect: (value: ScFilterValue) => void;
+}) => (
+  <section className="flex flex-col gap-3 text-read-sm text-ink-soft leading-[1.85]">
+    <p>
+      令和5年度秋期からは午後の4問から2問を選びます。春期までは午後Ⅰと午後Ⅱに分かれています。問題冊子を読みながら小問ごとに解答し、IPA
+      の解答例と比べて ○・△・× で自己採点できます。
+    </p>
+    <nav aria-label="午後の形式で絞り込む" className="flex flex-wrap gap-2">
+      {SC_FORMATS.map(({ section, name }) => (
+        <button
+          type="button"
+          key={section}
+          aria-pressed={selected === section}
+          className="cursor-pointer rounded-lg border border-line bg-surface px-3 py-2 font-bold text-[12px] hover:bg-hover aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-deep"
+          onClick={() => onSelect(section)}
+        >
+          {name}
+        </button>
+      ))}
+    </nav>
+  </section>
+);
 
 type PmFilterProps = {
   record: PmRecord;
@@ -205,11 +266,12 @@ type PmExamCardProps = {
  */
 const retryCounts = (
   id: string,
+  problem: PmProblem,
   record: PmRecord,
   answers: PmAnswers,
   marks: PmMarks,
 ): RetryCounts => {
-  const transcript = PM_TRANSCRIPTS[id];
+  const transcript = problem.scan ?? PM_TRANSCRIPTS[id];
   if (!transcript || !record.attempts[id]) return { ng: 0, partial: 0 };
   const { ng, partial } = gradeTranscript(transcript, answers[id] ?? {}, marks[id] ?? {});
   return { ng, partial };
@@ -253,7 +315,9 @@ const PmExamCard = ({ pmExam, problems, record, answers, marks, onOpen }: PmExam
           pmExam={pmExam}
           problem={problem}
           attempt={record.attempts[pmProblemId(pmExam, problem.no)]}
-          retry={retryLabel(retryCounts(pmProblemId(pmExam, problem.no), record, answers, marks))}
+          retry={retryLabel(
+            retryCounts(pmProblemId(pmExam, problem.no), problem, record, answers, marks),
+          )}
           onOpen={() => onOpen(problem)}
         />
       ))}
@@ -291,7 +355,7 @@ const PmProblemRow = ({ pmExam, problem, attempt, retry, onOpen }: PmProblemRowP
           </span>
         )}
       </span>
-      {PM_TRANSCRIPTS[id] && (
+      {(problem.scan || PM_TRANSCRIPTS[id]) && (
         <button
           type="button"
           onClick={onOpen}

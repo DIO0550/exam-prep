@@ -30,8 +30,9 @@ type BackupPanelProps = {
    * 選んでいない所で渡す。渡すと、選ぶ部品と「この回だけ」のボタンを 1 段にまとめて出す。
    */
   setPicker?: ReactNode;
-  /** 応用情報の過去問題（午前・午後）をまとめて書き出す。応用情報の画面でだけ渡す。 */
-  onExportApPast?: () => void;
+  /** 選んだ試験の午前と午後をまとめて書き出す。 */
+  pastLabel?: string;
+  onExportPast?: () => void;
   /** 選ばれたファイルを読んで、取り込める形に直す。 */
   onRead: (file: File) => Promise<BackupParse>;
   onImport: (backup: Backup) => void;
@@ -59,7 +60,8 @@ export const BackupPanel = ({
   onExportAll,
   onExportSet,
   setPicker,
-  onExportApPast,
+  onExportPast,
+  pastLabel,
   onRead,
   onImport,
 }: BackupPanelProps) => {
@@ -111,9 +113,9 @@ export const BackupPanel = ({
           <strong className="font-bold text-ink">この回だけ</strong>
           は選んでいる回の解答とメモ（午後の過去問は、書いた答え・○△×・点数・マーカーも）だけを出し、読み込んでもその回の分しか上書きしません
           （連続学習日数のような累計は回ごとに切り分けられないので、全体にだけ入ります）。
-          {onExportApPast && (
+          {onExportPast && (
             <>
-              <strong className="font-bold text-ink">応用情報の過去問をまとめて</strong>
+              <strong className="font-bold text-ink">{pastLabel}をまとめて</strong>
               は午前と午後の過去問の全部の回を 1
               つのファイルにします。読み込んだときの扱いは「この回だけ」と同じで、ほかの試験の記録には触りません。
             </>
@@ -129,9 +131,9 @@ export const BackupPanel = ({
               この回だけ書き出す（{setLabel}）
             </button>
           )}
-          {onExportApPast && (
-            <button type="button" onClick={onExportApPast} className={BUTTON}>
-              応用情報の過去問をまとめて書き出す（午前・午後）
+          {onExportPast && (
+            <button type="button" onClick={onExportPast} className={BUTTON}>
+              {pastLabel}をまとめて書き出す（午前・午後）
             </button>
           )}
           <label htmlFor={inputId} className={BUTTON}>
