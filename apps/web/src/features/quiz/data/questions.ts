@@ -88,6 +88,8 @@ import { GCP_CDL_SERVICE_1 } from "./gcp-cdl-service-1";
 import { GCP_CDL_SERVICE_2 } from "./gcp-cdl-service-2";
 import { GCP_CDL_SERVICE_3 } from "./gcp-cdl-service-3";
 import { GCP_CDL_SERVICE_4 } from "./gcp-cdl-service-4";
+import { scMorningSets } from "./sc-am1";
+import { SC_H31_HARU_AM1, SC_H31_HARU_AM2 } from "./sc-h31-haru";
 import { SC_R01_AKI_AM2 } from "./sc-r01-aki-am2";
 import { SC_R02_OCT_AM2 } from "./sc-r02-oct-am2";
 import { SC_R03_AKI_AM2 } from "./sc-r03-aki-am2";
@@ -104,7 +106,7 @@ import { SC_R07_HARU_AM2 } from "./sc-r07-haru-am2";
 /**
  * 収録している問題集。
  *
- * IPA の回（exam: "AP" と "SC"）は、問題文・選択肢・図・正解が IPA の著作物で、MIT License の
+ * IPA の回（exam: "AP"・"SC1"・"SC"）は、問題文・選択肢・図・正解が IPA の著作物で、MIT License の
  * 対象外。条件は docs/ipa-kakomon-usage-notes.md と public/questions/LICENSE.md を参照。
  * Google Cloud 向けの問題集（exam: "CDL"）は本サイトで書き下ろしたもので、こちらは
  * リポジトリの LICENSE（MIT）に含まれる（Associate Cloud Engineer 向けの exam: "ACE" も同じ）。JSTQB Foundation Level 向け（exam: "CTFL"）と応用情報の午後向け（exam: "APPM"）も同じく
@@ -120,8 +122,7 @@ export type QuestionSet = {
   questions: [Question, ...Question[]];
 };
 
-/** 試験ごとにまとめ、その中では新しい回・若い番号を上に置く。 */
-export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
+const AP_AM_SETS: [QuestionSet, ...QuestionSet[]] = [
   { id: "ap-r07-aki-am", exam: "AP", label: "令和7年 秋期", questions: AP_R07_AKI_AM },
   { id: "ap-r07-haru-am", exam: "AP", label: "令和7年 春期", questions: AP_R07_HARU_AM },
   { id: "ap-r06-aki-am", exam: "AP", label: "令和6年 秋期", questions: AP_R06_AKI_AM },
@@ -134,6 +135,11 @@ export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
   { id: "ap-r03-haru-am", exam: "AP", label: "令和3年 春期", questions: AP_R03_HARU_AM },
   { id: "ap-r02-oct-am", exam: "AP", label: "令和2年 10月", questions: AP_R02_OCT_AM },
   { id: "ap-r01-aki-am", exam: "AP", label: "令和元年 秋期", questions: AP_R01_AKI_AM },
+];
+
+/** 試験ごとにまとめ、その中では新しい回・若い番号を上に置く。 */
+export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
+  ...AP_AM_SETS,
   // 応用情報の午後（書き下ろし）。事例文を設問ごとに持たせてあり、事例ごとに 6 問続く。
   // 並びは本試験の問番号の順（情報セキュリティ → システムアーキテクチャ → … → システム監査）。
   { id: "ap-pm-sec-1", exam: "APPM", label: "情報セキュリティ1", questions: AP_PM_SEC_1 },
@@ -160,6 +166,8 @@ export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
   { id: "ap-pm-sm-2", exam: "APPM", label: "ITサービスマネジメント2", questions: AP_PM_SM_2 },
   { id: "ap-pm-audit-1", exam: "APPM", label: "システム監査1", questions: AP_PM_AUDIT_1 },
   { id: "ap-pm-audit-2", exam: "APPM", label: "システム監査2", questions: AP_PM_AUDIT_2 },
+  ...scMorningSets(AP_AM_SETS),
+  { id: "sc-h31-haru-am1", exam: "SC1", label: "平成31年 春期", questions: SC_H31_HARU_AM1 },
   { id: "sc-r07-aki-am2", exam: "SC", label: "令和7年 秋期", questions: SC_R07_AKI_AM2 },
   { id: "sc-r07-haru-am2", exam: "SC", label: "令和7年 春期", questions: SC_R07_HARU_AM2 },
   { id: "sc-r06-aki-am2", exam: "SC", label: "令和6年 秋期", questions: SC_R06_AKI_AM2 },
@@ -172,6 +180,7 @@ export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
   { id: "sc-r03-haru-am2", exam: "SC", label: "令和3年 春期", questions: SC_R03_HARU_AM2 },
   { id: "sc-r02-oct-am2", exam: "SC", label: "令和2年 10月", questions: SC_R02_OCT_AM2 },
   { id: "sc-r01-aki-am2", exam: "SC", label: "令和元年 秋期", questions: SC_R01_AKI_AM2 },
+  { id: "sc-h31-haru-am2", exam: "SC", label: "平成31年 春期", questions: SC_H31_HARU_AM2 },
   { id: "gcp-cdl-scenario-1", exam: "CDL", label: "シナリオ問題1", questions: GCP_CDL_SCENARIO_1 },
   { id: "gcp-cdl-scenario-2", exam: "CDL", label: "シナリオ問題2", questions: GCP_CDL_SCENARIO_2 },
   {
@@ -345,7 +354,9 @@ const countOf = (examCode: string) =>
 export const COVERAGE: string[] = [
   `応用情報技術者試験 午前 ${questionSetsOf("AP").length}回分（令和元年度秋期〜令和7年度秋期、各80問）`,
   `応用情報技術者試験 午後 対策 ${countOf("APPM")}問（情報セキュリティ・システムアーキテクチャ・ネットワーク・データベース・ITサービスマネジメント・システム監査。本サイト作成。公式の問題ではありません）`,
-  `情報処理安全確保支援士試験 午前Ⅱ ${questionSetsOf("SC").length}回分（令和元年度秋期〜令和7年度秋期、各25問）`,
+  `情報処理安全確保支援士試験 午前Ⅰ ${questionSetsOf("SC1").length}回分（平成31年度春期〜令和7年度秋期、各30問）`,
+  `情報処理安全確保支援士試験 午前Ⅱ ${questionSetsOf("SC").length}回分（平成31年度春期〜令和7年度秋期、各25問）`,
+  "情報処理安全確保支援士試験 午後 13回分（平成31年度春期〜令和5年度春期は午後Ⅰ・Ⅱ、令和5年度秋期〜令和7年度秋期は午後、計60問）",
   `Google Cloud Digital Leader 対策 ${countOf("CDL")}問（本サイト作成。公式の問題ではありません）`,
   `Google Cloud Associate Cloud Engineer 対策 ${countOf("ACE")}問（本サイト作成。公式の問題ではありません）`,
   `生成AIパスポート 対策 ${countOf("GAIP")}問（本サイト作成。公式の問題ではありません）`,

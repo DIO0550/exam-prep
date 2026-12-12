@@ -82,7 +82,19 @@ export const StemBlock = ({ stem }: { stem: Stem }) => {
 
       {stem.image && (
         <div className="flex justify-center py-1">
-          <OriginalFigure image={stem.image} />
+          {stem.fullPage ? (
+            <a
+              href={assetUrl(stem.image.src)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-w-0 cursor-zoom-in flex-col items-center gap-2"
+            >
+              <OriginalFigure image={stem.image} />
+              <span className="text-read-xs text-accent">問題と選択肢を別タブで拡大</span>
+            </a>
+          ) : (
+            <OriginalFigure image={stem.image} />
+          )}
         </div>
       )}
     </div>

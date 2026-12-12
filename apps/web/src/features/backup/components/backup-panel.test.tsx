@@ -103,14 +103,14 @@ describe("BackupPanel", () => {
   });
 
   it("応用情報の画面では、過去問をまとめて書き出すボタンを出す", async () => {
-    const onExportApPast = vi.fn();
-    const { user } = setup(vi.fn(), { onExportApPast });
+    const onExportPast = vi.fn();
+    const { user } = setup(vi.fn(), { onExportPast, pastLabel: "応用情報の過去問" });
 
     await user.click(
       screen.getByRole("button", { name: "応用情報の過去問をまとめて書き出す（午前・午後）" }),
     );
 
-    expect(onExportApPast).toHaveBeenCalledOnce();
+    expect(onExportPast).toHaveBeenCalledOnce();
   });
 
   it("ほかの試験では、過去問をまとめて書き出すボタンを出さない", () => {

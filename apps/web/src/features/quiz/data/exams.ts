@@ -25,6 +25,14 @@ export const EXAMS: [Exam, ...Exam[]] = [
     passLine: 60,
   },
   {
+    // 出題形式、ランダム出題と解き直しの範囲を午前Ⅱと分ける。出典の試験区分はどちらも SC。
+    code: "SC1",
+    name: "情報処理安全確保支援士試験",
+    sub: "午前Ⅰ ・ 共通30問",
+    group: "IPA 情報処理技術者試験",
+    passLine: 60,
+  },
+  {
     code: "SC",
     name: "情報処理安全確保支援士試験",
     sub: "午前Ⅱ ・ 全25問形式",

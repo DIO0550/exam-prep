@@ -24,6 +24,7 @@ const NAV_ITEMS: NavItem[] = [
 const TOOL_SCREENS: ReadonlySet<Screen> = new Set<Screen>([
   "vocab",
   "pm-past",
+  "sc-pm-past",
   "db-drill",
   "nw-drill",
   "sec-drill",
