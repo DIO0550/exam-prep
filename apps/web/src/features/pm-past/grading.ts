@@ -1,23 +1,23 @@
 import { sameChoiceKeys } from "./choice-keys";
 import { answerKeyLine, keyLineSlotKey, parseKeyLine } from "./key-line";
 import type { PmMark } from "./marks";
-import type { PmAnswerSlot, PmQuestionPart, PmTranscript } from "./types";
+import type { PmAnswerSlot, PmMaterial, PmQuestionPart } from "./types";
 
 /**
- * 書き起こした午後の 1 問を、欄ごとに採点する。
+ * 午後の 1 問を、欄ごとに採点する。支援士は全欄を自己採点し、100 点換算の目安だけを出す。
  *
  * 記号の欄は、選んだ記号を解答例と突き合わせて自動で ○× を決める。属性名の下線も答える欄
  * （keyUnderline）は、選んだ下線が解答例と違えば、属性名を見るまでもなく × にする。
  * それ以外の記述の欄と、何も書いていない・選んでいない（紙で解いた）欄は、本人が付けた印
  * （○・△・×）を使う。
  *
- * 点数は目安。IPA が公表している配点は問ごと（問1 も問2〜11 も 1 問 20 点、試験要綱の
+ * 応用情報の点数は目安。IPA が公表している配点は問ごと（問1 も問2〜11 も 1 問 20 点、試験要綱の
  * 「問題別配点割合」）までで、設問・解答欄ごとの配点や部分点の付け方は公表されていない
  * （解答例にも配点の欄は無い）。そのため、どの欄も同じ重さと見て、○ を 1 欄、△ を半欄として
  * 1 問の点数を按分する。
  */
 
-/** IPA の試験要綱にある、午後の 1 問の配点（問1 も、問2〜11 から選ぶ 4 問も各 20 点）。 */
+/** IPA の試験要綱にある、応用情報の午後の 1 問の配点（問1 も、問2〜11 から選ぶ 4 問も各 20 点）。 */
 export const PM_POINTS_PER_PROBLEM = 20;
 
 /** △（部分点）の欄を、○ の何欄分と数えるか。部分点の付け方は非公表なので、半分と置く。 */
@@ -41,7 +41,7 @@ export type PmGrading = {
   ungraded: number;
   /** 全部の欄に印が付いたときの、1 問 100 点に換算した点数（○ を 1、△ を半分と数えた割合）。 */
   score?: number;
-  /** 同じく、本番の配点（1 問 20 点）に換算した点数。小数第 1 位まで。 */
+  /** 応用情報のみ、本番の配点（1 問 20 点）に換算した点数。小数第 1 位まで。 */
   points?: number;
   /** 記号の欄の正解数（選んでいない欄も、全体の数には入れる）。 */
   choices: PmAutoCount;
@@ -91,13 +91,21 @@ export const isLineCorrect = (slot: PmAnswerSlot, answers: Record<string, string
 
 /** 1 問を採点する。answers は書いた答え、marks は本人が付けた印（どちらもその問の分）。 */
 export const gradeTranscript = (
-  transcript: PmTranscript,
+  transcript: PmMaterial,
   answers: Record<string, string>,
   marks: Record<string, PmMark>,
 ): PmGrading => {
   const slots: Record<string, PmSlotGrade> = {};
   const choices: PmAutoCount = { ok: 0, total: 0 };
   const lines: PmAutoCount = { ok: 0, total: 0 };
+  if ("pages" in transcript) {
+    for (const part of transcript.parts) {
+      for (const key of part.keys) {
+        slots[key] = { mark: marks[key], auto: false };
+      }
+    }
+    return summarizeGrades(slots, choices, lines);
+  }
   for (const part of transcript.parts) {
     const judged = judgeChoiceSlots(part, answers);
     for (const slot of part.slots) {
@@ -121,6 +129,16 @@ export const gradeTranscript = (
       slots[slot.key] = manual;
     }
   }
+  return summarizeGrades(slots, choices, lines, PM_POINTS_PER_PROBLEM);
+};
+
+/** 小問の配点は非公表。支援士は学習用の100点換算だけを出す。 */
+const summarizeGrades = (
+  slots: PmGrading["slots"],
+  choices: PmAutoCount,
+  lines: PmAutoCount,
+  pointsPerProblem?: number,
+): PmGrading => {
   const grades = Object.values(slots);
   const total = grades.length;
   const count = (mark: PmMark) => grades.filter((grade) => grade.mark === mark).length;
@@ -134,7 +152,10 @@ export const gradeTranscript = (
   return {
     ...base,
     score: Math.round((100 * earned) / total),
-    points: Math.round((10 * PM_POINTS_PER_PROBLEM * earned) / total) / 10,
+    points:
+      pointsPerProblem === undefined
+        ? undefined
+        : Math.round((10 * pointsPerProblem * earned) / total) / 10,
   };
 };
 

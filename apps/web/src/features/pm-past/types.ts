@@ -138,3 +138,11 @@ export type PmTranscript = {
   /** 問題全体の解き方（読む順・時間の使い方など）。 */
   approach: string[];
 };
+
+/** 本文と解答例を原本の画像で読む問題。採点は小問ごとに行う。 */
+export type PmScan = {
+  pages: { number: number; src: string }[];
+  correction?: string;
+  parts: { label: string; keys: string[]; answerSrc: string }[];
+};
+export type PmMaterial = PmTranscript | PmScan;

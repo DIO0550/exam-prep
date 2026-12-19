@@ -2,7 +2,6 @@
 
 import type { ReactNode, RefObject } from "react";
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
-
 import { AnswerPane } from "@/features/quiz/components/answer-pane";
 import { NoteButton } from "@/features/quiz/components/note-button";
 import { NotePanel } from "@/features/quiz/components/note-panel";
@@ -13,7 +12,6 @@ import { useProgress } from "@/features/quiz/hooks/use-progress";
 import { isEmptyNote, noteOf } from "@/features/quiz/notes/note";
 import { noteStore } from "@/features/quiz/notes/store";
 import { progressStore } from "@/features/quiz/progress/store";
-
 import { pmAnswerStore, usePmAnswers } from "../answers";
 import { joinChoiceKeys, splitChoiceKeys } from "../choice-keys";
 import type { PmExam, PmProblem } from "../data";
@@ -32,14 +30,7 @@ import type { PmMark } from "../marks";
 import { pmMarkStore, usePmMarks } from "../marks";
 import type { PmAttempt } from "../record";
 import { pmRecordStore, usePmRecord } from "../store";
-import type {
-  PmAnswerSlot,
-  PmBlock,
-  PmCell,
-  PmChoice,
-  PmQuestionPart,
-  PmTranscript,
-} from "../types";
+import type { PmAnswerSlot, PmBlock, PmCell, PmChoice, PmMaterial, PmQuestionPart } from "../types";
 import {
   imageUnderlineMarks,
   markOfRef,
@@ -47,7 +38,9 @@ import {
   underlineMark,
   underlineMarksOf,
 } from "../underline-marks";
+import { gradeTone, MARK_LABEL, MARK_STYLE, MarkButtons } from "./mark-buttons";
 import { MarkerTools, useMarkerTool } from "./marker-tools";
+import { ScFields, ScPages } from "./sc-paper";
 import { ScoreInput } from "./score-input";
 
 /** 本文中の空欄（`{{a}}`）と下線（`[[…]]`、`[[主:…]]`、`[[外:…]]`）を見つける。 */
@@ -454,73 +447,6 @@ type SlotProps = {
   onMark: (mark: PmMark | undefined) => void;
 };
 
-const MARK_LABEL: Record<PmMark, string> = { ok: "○ 正解", partial: "△ 部分点", ng: "× 不正解" };
-
-/** 印ごとの色。ボタンを押したとき（on）・押していないとき（off）・枠（tone）・解説の印（badge）。 */
-const MARK_STYLE: Record<PmMark, { on: string; off: string; tone: string; badge: string }> = {
-  ok: {
-    on: "border-ok bg-ok text-surface",
-    off: "border-ok-line bg-surface text-ok hover:bg-ok-soft",
-    tone: "border-ok-line bg-ok-bg",
-    badge: "bg-ok-soft text-ok",
-  },
-  partial: {
-    on: "border-flag bg-flag text-surface",
-    off: "border-flag/40 bg-surface text-flag-ink hover:bg-flag-soft",
-    tone: "border-flag/40 bg-flag-soft",
-    badge: "bg-flag-soft text-flag-ink",
-  },
-  ng: {
-    on: "border-ng bg-ng text-surface",
-    off: "border-ng-line bg-surface text-ng hover:bg-ng-soft",
-    tone: "border-ng-line bg-ng-bg",
-    badge: "bg-ng-soft text-ng",
-  },
-};
-
-/** 欄の答え合わせの枠の色。印が付くまでは色を付けない。 */
-const gradeTone = (mark: PmMark | undefined): string =>
-  mark ? MARK_STYLE[mark].tone : "border-line bg-panel";
-
-/**
- * 記述の欄（と、記号を選ばずに紙で解いた欄）に、解答例と見比べて自分で ○△× を付けるボタン。
- * 押してある方をもう一度押すと、付けていない状態に戻る。
- * △（部分点）は記述の欄だけ。記号は合っているか違っているかのどちらかなので出さない。
- */
-const MarkButtons = ({
-  slotKey,
-  mark,
-  partial,
-  onMark,
-}: {
-  slotKey: string;
-  mark: PmMark | undefined;
-  partial: boolean;
-  onMark: (mark: PmMark | undefined) => void;
-}) => (
-  <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
-    <legend className="sr-only">{slotKey} の自己採点</legend>
-    <span aria-hidden="true" className="mr-0.5 text-[11px] text-muted">
-      自己採点
-    </span>
-    {(partial ? (["ok", "partial", "ng"] as const) : (["ok", "ng"] as const)).map((value) => {
-      const pressed = mark === value;
-      const { on, off } = MARK_STYLE[value];
-      return (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={pressed}
-          onClick={() => onMark(pressed ? undefined : value)}
-          className={`cursor-pointer rounded-[7px] border px-2.5 py-1 font-bold text-[12px] ${pressed ? on : off}`}
-        >
-          {MARK_LABEL[value]}
-        </button>
-      );
-    })}
-  </fieldset>
-);
-
 /** 「ク 境界防御」のように、記号に中身を添える。 */
 const choiceLabel = (choices: PmChoice[], key: string): string => {
   const choice = choices.find((c) => c.key === key);
@@ -894,7 +820,7 @@ const GradeSummary = ({ grading, id, source, attempt }: GradeSummaryProps) => {
         </div>
         <ScoreInput id={id} source={source} attempt={attempt} />
       </div>
-      {score === undefined || points === undefined ? (
+      {score === undefined ? (
         <p className="text-pretty text-[11.5px] text-muted leading-[1.7]">
           記述の欄は解答例と見比べて ○・△（要点の一部だけ書けた）・×
           を付けてください。全部の欄に付けると、○ を 1 欄・△
@@ -904,9 +830,11 @@ const GradeSummary = ({ grading, id, source, attempt }: GradeSummaryProps) => {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <p className="text-[12.5px] text-ink tabular-nums">
             目安 <span className="font-bold">{score}点</span>
-            <span className="text-muted">
-              （本番の配点では {PM_POINTS_PER_PROBLEM}点中 {formatPoints(points)}点）
-            </span>
+            {points !== undefined && (
+              <span className="text-muted">
+                （本番の配点では {PM_POINTS_PER_PROBLEM}点中 {formatPoints(points)}点）
+              </span>
+            )}
             {recorded && <span className="ml-1.5 text-[11px] text-muted-soft">記録済み</span>}
           </p>
           {!recorded && (
@@ -984,7 +912,7 @@ const useUnderlineJump = (body: PmBlock[], bodyRef: RefObject<HTMLElement | null
 type PmReaderProps = {
   pmExam: PmExam;
   problem: PmProblem;
-  transcript: PmTranscript;
+  transcript: PmMaterial;
   /** メモの枠が開いているか。別の問を開き直しても開いたままにするので、一覧の側で持つ。 */
   notesOpen: boolean;
   onToggleNotes: () => void;
@@ -1020,7 +948,9 @@ export const PmReader = ({
   const [revealed, setRevealed] = useState(false);
   const answerWidth = useAnswerWidth(ANSWER_WIDTH_KEY);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const underlineJump = useUnderlineJump(transcript.body, bodyRef);
+  const scanned = "pages" in transcript;
+  const answerHeading = useRef<HTMLHeadingElement>(null);
+  const underlineJump = useUnderlineJump(scanned ? [] : transcript.body, bodyRef);
   // マーカーを引ける所（問題文と設問）。解答欄・解説には引かない。
   const markerAreaRef = useRef<HTMLDivElement>(null);
   const marker = useMarkerTool(id, markerAreaRef);
@@ -1045,6 +975,7 @@ export const PmReader = ({
 
   const reveal = () => {
     setRevealed(true);
+    if (scanned) answerHeading.current?.scrollIntoView?.({ block: "start" });
     if (!attempt) pmRecordStore.markSolved(id);
     recordFirstScore();
   };
@@ -1067,6 +998,7 @@ export const PmReader = ({
     // 属性名の欄は、選んだ下線も選び直してもらう
     pmAnswerStore.clearSlots(id, [...retryKeys, ...retryKeys.map(keyLineSlotKey)]);
     pmMarkStore.clearSlots(id, retryKeys);
+    if (scanned) answerHeading.current?.scrollIntoView?.({ block: "start" });
     setRevealed(false);
   };
 
@@ -1120,7 +1052,27 @@ export const PmReader = ({
                 </button>
               </span>
             )}
-            {marker.supported && <MarkerTools marker={marker} buttonClass={BAR_BUTTON} />}
+            {scanned && (
+              <>
+                <button
+                  type="button"
+                  className={`${BAR_BUTTON} text-accent md:hidden`}
+                  onClick={() => window.scrollTo({ top: 0 })}
+                >
+                  問題へ
+                </button>
+                <button
+                  type="button"
+                  className={`${BAR_BUTTON} text-accent md:hidden`}
+                  onClick={() => answerHeading.current?.scrollIntoView?.()}
+                >
+                  解答欄へ
+                </button>
+              </>
+            )}
+            {!scanned && marker.supported && (
+              <MarkerTools marker={marker} buttonClass={BAR_BUTTON} />
+            )}
             <NoteButton
               size="sm"
               open={notesOpen}
@@ -1130,7 +1082,7 @@ export const PmReader = ({
           </div>
         </div>
         <main className="flex justify-center px-7 pb-16">
-          <article className="flex w-full max-w-[820px] flex-col gap-5">
+          <article className="flex w-full min-w-0 max-w-[820px] flex-col gap-5">
             <header className="flex flex-col gap-2 border-line border-b pt-5 pb-3.5">
               <div className="flex flex-wrap items-baseline gap-3">
                 <span className="font-bold text-[12px] text-accent">問{problem.no}</span>
@@ -1140,62 +1092,86 @@ export const PmReader = ({
             </header>
 
             {/* マーカーは問題文と設問に引ける。場所はこの中の文字の何文字目かで覚える（marker-range.ts）。 */}
-            <div ref={markerAreaRef} className={`contents ${marker.selectionClass}`}>
-              <p className={PARAGRAPH}>{transcript.lead}</p>
-              {/* 本文だけを飛ぶ先にする。設問・解説が本文を引いたところは飛ぶ先にしない。 */}
-              <div ref={bodyRef} className="contents">
-                <UnderlineTargetContext value={true}>
-                  {transcript.body.map((block, i) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: 本文は静的で並べ替えないため添字で足りる
-                    <Block key={i} block={block} />
-                  ))}
-                </UnderlineTargetContext>
-              </div>
+            {scanned ? (
+              <ScPages scan={transcript} questionPdf={pmExam.questionPdf} source={source} />
+            ) : (
+              <div ref={markerAreaRef} className={`contents ${marker.selectionClass}`}>
+                <p className={PARAGRAPH}>{transcript.lead}</p>
+                {/* 本文だけを飛ぶ先にする。設問・解説が本文を引いたところは飛ぶ先にしない。 */}
+                <div ref={bodyRef} className="contents">
+                  <UnderlineTargetContext value={true}>
+                    {transcript.body.map((block, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: 本文は静的で並べ替えないため添字で足りる
+                      <Block key={i} block={block} />
+                    ))}
+                  </UnderlineTargetContext>
+                </div>
 
-              <div className="mt-4 flex flex-col gap-6 border-line border-t pt-5">
-                {transcript.parts.map((part) => (
-                  <Part key={part.label} part={part} />
-                ))}
+                <div className="mt-4 flex flex-col gap-6 border-line border-t pt-5">
+                  {transcript.parts.map((part) => (
+                    <Part key={part.label} part={part} />
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </article>
         </main>
       </div>
 
       <AnswerPane answerWidth={answerWidth}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-bold text-[14px]">解答欄</h2>
+          <h2 ref={answerHeading} className="max-md:scroll-mt-56 font-bold text-[14px]">
+            解答欄
+          </h2>
           <span className="text-[11px] text-muted-soft">書いた答えはこのブラウザに残ります</span>
         </div>
 
-        {transcript.parts.map((part) => (
-          <section key={part.label} className="rounded-xl border border-line px-4 py-3.5">
-            {part.slots.map((slot) => (
-              <Slot
-                key={slot.key}
-                slot={slot}
-                value={answers[slot.key] ?? ""}
-                line={lineOf(slot)}
-                revealed={revealed}
-                grade={grading.slots[slot.key] ?? { mark: undefined, auto: false }}
-                onAnswer={(value) => answer(slot.key, value)}
-                onLine={(value) => answer(keyLineSlotKey(slot.key), value)}
-                onMark={(value) => mark(slot.key, value)}
-              />
-            ))}
-          </section>
-        ))}
+        {scanned ? (
+          <ScFields
+            scan={transcript}
+            answers={answers}
+            marks={marks}
+            revealed={revealed}
+            onAnswer={answer}
+            onMark={mark}
+          />
+        ) : (
+          transcript.parts.map((part) => (
+            <section key={part.label} className="rounded-xl border border-line px-4 py-3.5">
+              {part.slots.map((slot) => (
+                <Slot
+                  key={slot.key}
+                  slot={slot}
+                  value={answers[slot.key] ?? ""}
+                  line={lineOf(slot)}
+                  revealed={revealed}
+                  grade={grading.slots[slot.key] ?? { mark: undefined, auto: false }}
+                  onAnswer={(value) => answer(slot.key, value)}
+                  onLine={(value) => answer(keyLineSlotKey(slot.key), value)}
+                  onMark={(value) => mark(slot.key, value)}
+                />
+              ))}
+            </section>
+          ))
+        )}
 
         {revealed ? (
           <div className="flex flex-col gap-4">
             <GradeSummary grading={grading} id={id} source={source} attempt={attempt} />
-            <p className="text-pretty text-[11px] text-muted-soft leading-[1.7]">
-              解答例は IPA
-              が示した例で、唯一の正解ではありません。選んだ記号と属性名の下線には、自動で ○×
-              を付けています。点数の目安は、どの欄も同じ重さとし、△
-              を半分として按分したものです（IPA が公表している配点は 1 問 {PM_POINTS_PER_PROBLEM}{" "}
-              点までで、設問・欄ごとの配点や部分点の付け方は公表されていません）。
-            </p>
+            {scanned ? (
+              <p className="text-read-xs text-muted leading-[1.7]">
+                IPA の解答例は唯一の正解ではありません。各欄を同じ重さで数え、△
+                は半分として100点に換算した学習用の目安です。
+              </p>
+            ) : (
+              <p className="text-pretty text-[11px] text-muted-soft leading-[1.7]">
+                解答例は IPA
+                が示した例で、唯一の正解ではありません。選んだ記号と属性名の下線には、自動で ○×
+                を付けています。点数の目安は、どの欄も同じ重さとし、△
+                を半分として按分したものです（IPA が公表している配点は 1 問 {PM_POINTS_PER_PROBLEM}{" "}
+                点までで、設問・欄ごとの配点や部分点の付け方は公表されていません）。
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -1227,65 +1203,76 @@ export const PmReader = ({
               </button>
             </div>
 
-            <section
-              aria-label="解説"
-              className="mt-4 flex flex-col gap-5 border-line border-t-2 pt-5"
-            >
-              <h2 className="font-bold text-[15px]">解説</h2>
-              {transcript.parts.map((part) => (
-                <section key={part.label} className="flex flex-col gap-4">
-                  <h3 className="border-accent border-l-[3px] pl-2.5 font-bold text-[14px] text-ink">
-                    {part.label}
-                  </h3>
-                  {part.slots.map((slot) => (
-                    <article
-                      key={slot.key}
-                      aria-label={`${slot.key} の解説`}
-                      className="flex flex-col gap-3 rounded-xl border border-line px-4 py-3.5"
-                    >
-                      <div className="flex flex-wrap items-baseline gap-x-2.5">
-                        <h4 className="font-bold text-[13.5px] text-ink">{slot.key}</h4>
-                        <MarkBadge mark={grading.slots[slot.key]?.mark} />
-                        <span className="text-read-sm text-muted">解答例</span>
-                        <span className="font-bold text-read-sm text-ink">
-                          <PmText text={answerLabel(slot)} />
-                        </span>
-                      </div>
-                      <p className="text-pretty text-read-sm text-ink leading-[1.85]">
-                        <PmText text={slot.explain} />
-                      </p>
-                      <SlotExplain slot={slot} />
-                    </article>
-                  ))}
-                  <Glossary part={part} />
+            {scanned ? (
+              <div className="flex flex-wrap gap-4 text-read-sm text-accent">
+                <a href={pmExam.answerPdf} target="_blank" rel="noopener noreferrer">
+                  出題趣旨・解答例（PDF）
+                </a>
+                <a href={pmExam.commentPdf} target="_blank" rel="noopener noreferrer">
+                  採点講評（PDF）
+                </a>
+              </div>
+            ) : (
+              <section
+                aria-label="解説"
+                className="mt-4 flex flex-col gap-5 border-line border-t-2 pt-5"
+              >
+                <h2 className="font-bold text-[15px]">解説</h2>
+                {transcript.parts.map((part) => (
+                  <section key={part.label} className="flex flex-col gap-4">
+                    <h3 className="border-accent border-l-[3px] pl-2.5 font-bold text-[14px] text-ink">
+                      {part.label}
+                    </h3>
+                    {part.slots.map((slot) => (
+                      <article
+                        key={slot.key}
+                        aria-label={`${slot.key} の解説`}
+                        className="flex flex-col gap-3 rounded-xl border border-line px-4 py-3.5"
+                      >
+                        <div className="flex flex-wrap items-baseline gap-x-2.5">
+                          <h4 className="font-bold text-[13.5px] text-ink">{slot.key}</h4>
+                          <MarkBadge mark={grading.slots[slot.key]?.mark} />
+                          <span className="text-read-sm text-muted">解答例</span>
+                          <span className="font-bold text-read-sm text-ink">
+                            <PmText text={answerLabel(slot)} />
+                          </span>
+                        </div>
+                        <p className="text-pretty text-read-sm text-ink leading-[1.85]">
+                          <PmText text={slot.explain} />
+                        </p>
+                        <SlotExplain slot={slot} />
+                      </article>
+                    ))}
+                    <Glossary part={part} />
+                  </section>
+                ))}
+                <section className="flex flex-col gap-1.5">
+                  <h3 className="font-bold text-[13px] text-ink">出題趣旨（IPA）</h3>
+                  <p className="text-pretty text-read-sm text-ink-soft leading-[1.85]">
+                    <PmText text={transcript.intent} />
+                  </p>
                 </section>
-              ))}
-              <section className="flex flex-col gap-1.5">
-                <h3 className="font-bold text-[13px] text-ink">出題趣旨（IPA）</h3>
-                <p className="text-pretty text-read-sm text-ink-soft leading-[1.85]">
-                  <PmText text={transcript.intent} />
-                </p>
+                <section className="flex flex-col gap-1.5">
+                  <h3 className="font-bold text-[13px] text-ink">この問の解き方</h3>
+                  <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+                    {transcript.approach.map((item) => (
+                      <li
+                        key={item}
+                        className="text-pretty text-read-sm text-ink-soft leading-[1.85]"
+                      >
+                        <PmText text={item} />
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <section className="flex flex-col gap-1.5">
+                  <h3 className="font-bold text-[13px] text-ink">読みどころ</h3>
+                  <p className="text-pretty text-read-sm text-ink-soft leading-[1.85]">
+                    <PmText text={transcript.overview} />
+                  </p>
+                </section>
               </section>
-              <section className="flex flex-col gap-1.5">
-                <h3 className="font-bold text-[13px] text-ink">この問の解き方</h3>
-                <ol className="flex list-decimal flex-col gap-1.5 pl-5">
-                  {transcript.approach.map((item) => (
-                    <li
-                      key={item}
-                      className="text-pretty text-read-sm text-ink-soft leading-[1.85]"
-                    >
-                      <PmText text={item} />
-                    </li>
-                  ))}
-                </ol>
-              </section>
-              <section className="flex flex-col gap-1.5">
-                <h3 className="font-bold text-[13px] text-ink">読みどころ</h3>
-                <p className="text-pretty text-read-sm text-ink-soft leading-[1.85]">
-                  <PmText text={transcript.overview} />
-                </p>
-              </section>
-            </section>
+            )}
           </div>
         ) : (
           <button

@@ -10,7 +10,7 @@ import { progressStore } from "../quiz/progress/store";
 import { weakStore } from "../vocab/weak/store";
 import { buildAllBackup, buildSetBackup } from "./backup";
 import { currentRecords, exportAll, exportSet, importBackup } from "./restore";
-import { AP_PAST_BACKUP_SET, pmExamBackupSet } from "./scopes";
+import { AP_PAST_BACKUP_SET, pmExamBackupSet, SC_PAST_BACKUP_SET } from "./scopes";
 
 const QUESTION = "ap-r07-aki-am-01";
 const OTHER = "gcp-cdl-scenario-1-01";
@@ -144,4 +144,26 @@ describe("restore", () => {
       }).attempts,
     );
   });
+});
+
+it("支援士の一括バックアップは午前Ⅰ・Ⅱと新旧の午後を含み、応用情報の記録を変更しない", () => {
+  const ids = SC_PAST_BACKUP_SET.questionIds;
+  expect(new Set(ids).size).toBe(775);
+  expect(ids.every((id) => id.startsWith("sc-"))).toBe(true);
+  for (const id of ["sc-r07-aki-am1-01", "sc-r07-aki-am2-01"]) progressStore.answer(id, 1, true);
+  for (const id of ["sc-r07-aki-pm-01", "sc-r05-haru-pm1-01", "sc-r05-haru-pm2-01"])
+    solvePm(id, id);
+  const backup = exportSet(SC_PAST_BACKUP_SET);
+  pmRecordStore.clear();
+  pmAnswerStore.clear();
+  progressStore.clear();
+  solvePm(PM, "既存の解答");
+  importBackup(backup);
+  expect(pmAnswerStore.snapshot()[PM]?.設問1).toBe("既存の解答");
+  expect(Object.keys(progressStore.snapshot().attempts).sort()).toEqual([
+    "sc-r07-aki-am1-01",
+    "sc-r07-aki-am2-01",
+  ]);
+  for (const id of ["sc-r07-aki-pm-01", "sc-r05-haru-pm1-01", "sc-r05-haru-pm2-01"])
+    expect(pmAnswerStore.snapshot()[id]?.設問1).toBe(id);
 });
