@@ -3,6 +3,9 @@ import { sourceId } from "../types";
 import { ACE_COMPREHENSIVE_1 } from "./ace-comprehensive-1";
 import { ACE_COMPREHENSIVE_2 } from "./ace-comprehensive-2";
 import { ACE_COMPREHENSIVE_3 } from "./ace-comprehensive-3";
+import { ACE_COMPREHENSIVE_4 } from "./ace-comprehensive-4";
+import { ACE_COMPREHENSIVE_5 } from "./ace-comprehensive-5";
+import { ACE_COMPREHENSIVE_6 } from "./ace-comprehensive-6";
 import { ACE_MOCK_1 } from "./ace-mock-1";
 import { ACE_MOCK_2 } from "./ace-mock-2";
 import { ACE_MOCK_3 } from "./ace-mock-3";
@@ -257,6 +260,24 @@ export const QUESTION_SETS: [QuestionSet, ...QuestionSet[]] = [
     exam: "ACE",
     label: "総合問題3",
     questions: ACE_COMPREHENSIVE_3,
+  },
+  {
+    id: "ace-comprehensive-4",
+    exam: "ACE",
+    label: "総合問題4",
+    questions: ACE_COMPREHENSIVE_4,
+  },
+  {
+    id: "ace-comprehensive-5",
+    exam: "ACE",
+    label: "総合問題5",
+    questions: ACE_COMPREHENSIVE_5,
+  },
+  {
+    id: "ace-comprehensive-6",
+    exam: "ACE",
+    label: "総合問題6",
+    questions: ACE_COMPREHENSIVE_6,
   },
   { id: "gaip-term-1", exam: "GAIP", label: "用語問題1", questions: GAIP_TERM_1 },
   { id: "gaip-mock-1", exam: "GAIP", label: "模擬試験1", questions: GAIP_MOCK_1 },

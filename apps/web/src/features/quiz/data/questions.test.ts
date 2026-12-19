@@ -19,6 +19,8 @@ import { QUESTION_SETS } from "./questions";
  * 収録を増やしたときに気付けるようにする。
  */
 
+const BALANCED_ACE_SETS = ["ace-comprehensive-4", "ace-comprehensive-5", "ace-comprehensive-6"];
+
 const ALL: Question[] = QUESTION_SETS.flatMap((set) => set.questions);
 
 /** 問題を指す短い名前。落ちたときにどれか分かるようにする。 */
@@ -478,6 +480,30 @@ describe("問題データ", () => {
     },
   );
 
+  it.each(BALANCED_ACE_SETS)("%s は単一選択の正解位置と複数選択の組み合わせが偏らない", (id) => {
+    const questions = QUESTION_SETS.find((set) => set.id === id)?.questions ?? [];
+    const singles: number[] = [];
+    const pairs: number[][] = [];
+    for (const { answer } of questions) {
+      if (Array.isArray(answer)) {
+        pairs.push(answer);
+        continue;
+      }
+      singles.push(answer);
+    }
+
+    // 単一42問を各位置に10〜11問、複数8問の正解16個を各位置に4個ずつ割り振る。
+    for (const index of [0, 1, 2, 3]) {
+      const count = singles.filter((answer) => answer === index).length;
+      expect([10, 11]).toContain(count);
+      expect(pairs.filter((pair) => pair.includes(index))).toHaveLength(4);
+    }
+    expect(new Set(pairs.map((pair) => pair.join(","))).size).toBe(6);
+    for (let i = 2; i < singles.length; i++) {
+      expect(new Set(singles.slice(i - 2, i + 1)).size).toBeGreaterThan(1);
+    }
+  });
+
   it.each([
     "ace-mock-8",
     "ace-mock-9",
@@ -485,6 +511,7 @@ describe("問題データ", () => {
     "ace-comprehensive-1",
     "ace-comprehensive-2",
     "ace-comprehensive-3",
+    ...BALANCED_ACE_SETS,
   ])("%s は50問で、セクション配分・複数選択・選択肢の文字数バランスがそろっている", (setId) => {
     // 試験ガイドの配分（10・15・15・10、各セクションに複数選択 2 問）に加え、
     // 「正解だけ文字数が極端に長くて見分けがつく」状態を防ぐため長さの偏りも検査する。
