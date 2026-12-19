@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { selectionsOf } from "../answers";
+import { choiceOrder } from "../choice-order";
 import {
   chartProblems,
   diagramProblems,
@@ -482,25 +483,28 @@ describe("問題データ", () => {
 
   it.each(BALANCED_ACE_SETS)("%s は単一選択の正解位置と複数選択の組み合わせが偏らない", (id) => {
     const questions = QUESTION_SETS.find((set) => set.id === id)?.questions ?? [];
-    const singles: number[] = [];
-    const pairs: number[][] = [];
-    for (const { answer } of questions) {
-      if (Array.isArray(answer)) {
-        pairs.push(answer);
-        continue;
+    // 通常表示と初期シードでのシャッフル表示の両方を確認する。
+    for (const shuffle of [false, true]) {
+      const singles: number[] = [];
+      const pairs: number[][] = [];
+      for (const question of questions) {
+        const order = choiceOrder(question.choices.length, sourceId(question.source), 0, shuffle);
+        if (Array.isArray(question.answer)) {
+          pairs.push(question.answer.map((answer) => order.indexOf(answer)).sort((a, b) => a - b));
+          continue;
+        }
+        singles.push(order.indexOf(question.answer));
       }
-      singles.push(answer);
-    }
-
-    // 単一42問を各位置に10〜11問、複数8問の正解16個を各位置に4個ずつ割り振る。
-    for (const index of [0, 1, 2, 3]) {
-      const count = singles.filter((answer) => answer === index).length;
-      expect([10, 11]).toContain(count);
-      expect(pairs.filter((pair) => pair.includes(index))).toHaveLength(4);
-    }
-    expect(new Set(pairs.map((pair) => pair.join(","))).size).toBe(6);
-    for (let i = 2; i < singles.length; i++) {
-      expect(new Set(singles.slice(i - 2, i + 1)).size).toBeGreaterThan(1);
+      for (const index of [0, 1, 2, 3]) {
+        expect([10, 11]).toContain(singles.filter((answer) => answer === index).length);
+      }
+      for (const index of [0, 1, 2, 3, 4]) {
+        expect([3, 4]).toContain(pairs.filter((pair) => pair.includes(index)).length);
+      }
+      expect(new Set(pairs.map((pair) => pair.join(","))).size).toBe(8);
+      for (let i = 2; i < singles.length; i++) {
+        expect(new Set(singles.slice(i - 2, i + 1)).size).toBeGreaterThan(1);
+      }
     }
   });
 
@@ -533,6 +537,7 @@ describe("問題データ", () => {
       ).toHaveLength(2);
     }
     const texts = ALL.map((question) => question.text);
+    const revised = BALANCED_ACE_SETS.includes(set.id);
     let singleCount = 0;
     let longestIsCorrect = 0;
     let sumSingleCorrect = 0;
@@ -544,11 +549,21 @@ describe("問題データ", () => {
         texts.filter((text) => text === question.text),
         nameOf(question),
       ).toHaveLength(1);
-      expect(question.choices, nameOf(question)).toHaveLength(4);
+      if (revised) {
+        expect(question.learnMore?.url, nameOf(question)).toMatch(/^https:\/\//);
+        expect(question.learnMore?.label, nameOf(question)).toBeTruthy();
+        expect(question.points?.[0], nameOf(question)).toBeTruthy();
+        expect(question.source.kind === "original" && question.source.deck).toBe(`${set.id}-v2`);
+      }
+      expect(question.choices, nameOf(question)).toHaveLength(
+        revised && Array.isArray(question.answer) ? 5 : 4,
+      );
       const lengths = question.choices.map((choice) => choice.text.length);
       if (Array.isArray(question.answer)) {
         expect(question.answer, nameOf(question)).toHaveLength(2);
-        expect(question.text, nameOf(question)).toMatch(/2つ選べ。$/);
+        expect(question.text, nameOf(question)).toMatch(
+          revised ? /2 つ選択してください。$/ : /2つ選べ。$/,
+        );
         const correctSet = new Set(question.answer);
         const correctLens = lengths.filter((_, idx) => correctSet.has(idx));
         const wrongLens = lengths.filter((_, idx) => !correctSet.has(idx));

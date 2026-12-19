@@ -1,7 +1,7 @@
-/** 選択肢に振るラベル。IPA の午前問題が ア〜エ の 4 択なのに合わせている。 */
-export const CHOICE_KEYS = ["ア", "イ", "ウ", "エ"] as const;
+/** 選択肢に振るラベル。5 択まで五十音で表示する。 */
+export const CHOICE_KEYS = ["ア", "イ", "ウ", "エ", "オ"] as const;
 
-/** 選択肢の表示ラベル。4 つを超えたぶんは番号で振る。 */
+/** 選択肢の表示ラベル。5 つを超えたぶんは番号で振る。 */
 export const choiceKey = (index: number): string => CHOICE_KEYS[index] ?? String(index + 1);
 
 export type ExamCode = "AP" | "FE" | "SG" | "SC";
@@ -677,6 +677,8 @@ export type Question = {
   /** 以下は本サイトで書いた解説。IPA の解答例ではない（docs 3.4）。 */
   explain?: string;
   points?: string[];
+  /** 解説から参照できる公式資料。 */
+  learnMore?: { label: string; url: string };
   /** 解説に添える図。2 つ以上あるときは配列で書いた順に出す。 */
   figure?: Figure | Figure[];
 };

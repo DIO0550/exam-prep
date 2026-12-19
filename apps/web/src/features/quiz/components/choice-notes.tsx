@@ -85,6 +85,16 @@ export const ChoiceNotes = ({ question, picked, order, variant }: ChoiceNotesPro
           </div>
         );
       })}
+      {question.learnMore && (
+        <a
+          className="self-start text-read-sm text-ink underline underline-offset-4"
+          href={question.learnMore.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          公式資料で確認する　{question.learnMore.label} ↗
+        </a>
+      )}
     </div>
   );
 };
