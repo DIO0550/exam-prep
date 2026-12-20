@@ -20,7 +20,9 @@ import { QUESTION_SETS } from "./questions";
  * 収録を増やしたときに気付けるようにする。
  */
 
-const BALANCED_ACE_SETS = ["ace-comprehensive-4", "ace-comprehensive-5", "ace-comprehensive-6"];
+const REVISED_ACE_SETS = ["ace-comprehensive-4", "ace-comprehensive-5", "ace-comprehensive-6"];
+const STANDARD_ACE_SETS = ["ace-comprehensive-7", "ace-comprehensive-8", "ace-comprehensive-9"];
+const BALANCED_ACE_SETS = [...REVISED_ACE_SETS, ...STANDARD_ACE_SETS];
 
 const ALL: Question[] = QUESTION_SETS.flatMap((set) => set.questions);
 
@@ -481,6 +483,16 @@ describe("問題データ", () => {
     },
   );
 
+  it.each(STANDARD_ACE_SETS)("%s は問題番号が連続し、選択肢が重複しない", (id) => {
+    const questions = QUESTION_SETS.find((set) => set.id === id)?.questions ?? [];
+    expect(questions).toHaveLength(50);
+    for (const [index, question] of questions.entries()) {
+      expect(question.source.no).toBe(index + 1);
+      const options = question.choices.map((choice) => choice.text.trim());
+      expect(new Set(options).size, nameOf(question)).toBe(options.length);
+    }
+  });
+
   it.each(BALANCED_ACE_SETS)("%s は単一選択の正解位置と複数選択の組み合わせが偏らない", (id) => {
     const questions = QUESTION_SETS.find((set) => set.id === id)?.questions ?? [];
     // 通常表示と初期シードでのシャッフル表示の両方を確認する。
@@ -537,7 +549,7 @@ describe("問題データ", () => {
       ).toHaveLength(2);
     }
     const texts = ALL.map((question) => question.text);
-    const revised = BALANCED_ACE_SETS.includes(set.id);
+    const balanced = BALANCED_ACE_SETS.includes(set.id);
     let singleCount = 0;
     let longestIsCorrect = 0;
     let sumSingleCorrect = 0;
@@ -549,20 +561,22 @@ describe("問題データ", () => {
         texts.filter((text) => text === question.text),
         nameOf(question),
       ).toHaveLength(1);
-      if (revised) {
+      if (balanced) {
         expect(question.learnMore?.url, nameOf(question)).toMatch(/^https:\/\//);
         expect(question.learnMore?.label, nameOf(question)).toBeTruthy();
         expect(question.points?.[0], nameOf(question)).toBeTruthy();
-        expect(question.source.kind === "original" && question.source.deck).toBe(`${set.id}-v2`);
+        expect(question.source.kind === "original" && question.source.deck).toBe(
+          REVISED_ACE_SETS.includes(set.id) ? `${set.id}-v2` : set.id,
+        );
       }
       expect(question.choices, nameOf(question)).toHaveLength(
-        revised && Array.isArray(question.answer) ? 5 : 4,
+        balanced && Array.isArray(question.answer) ? 5 : 4,
       );
       const lengths = question.choices.map((choice) => choice.text.length);
       if (Array.isArray(question.answer)) {
         expect(question.answer, nameOf(question)).toHaveLength(2);
         expect(question.text, nameOf(question)).toMatch(
-          revised ? /2 つ選択してください。$/ : /2つ選べ。$/,
+          balanced ? /2 つ選択してください。$/ : /2つ選べ。$/,
         );
         const correctSet = new Set(question.answer);
         const correctLens = lengths.filter((_, idx) => correctSet.has(idx));

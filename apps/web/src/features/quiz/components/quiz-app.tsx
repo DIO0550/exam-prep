@@ -88,6 +88,7 @@ export const QuizApp = () => {
   const exam = EXAMS[examIndex] ?? EXAMS[0];
   // 「出題する回」には、選んでいる試験の問題集だけを並べる。
   const setOptions = questionSetsOf(exam.code);
+  const choiceCounts = new Set(questionSet.questions.map((question) => question.choices.length));
   const past = pastBackupFor(exam.code);
   // 全回をまたいだ解き直しに使う、選んでいる試験のすべての問題。
   const examQuestions = useMemo(
@@ -292,6 +293,7 @@ export const QuizApp = () => {
                     <HomeScreen
                       setLabel={questionSet.label}
                       questionCount={questionSet.questions.length}
+                      choiceCounts={Array.from(choiceCounts).sort((a, b) => a - b)}
                       multipleCount={
                         questionSet.questions.filter((question) => Array.isArray(question.answer))
                           .length

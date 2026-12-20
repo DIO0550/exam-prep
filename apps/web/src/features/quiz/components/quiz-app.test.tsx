@@ -1225,6 +1225,22 @@ describe("QuizApp", () => {
     expect(screen.getByRole("region", { name: "令和7年度 秋期" })).toBeInTheDocument();
   });
 
+  it("ACE の総合問題7〜9を選ぶと、4択と5択の両方があることを案内する", async () => {
+    const user = userEvent.setup();
+    render(<QuizApp />);
+    const sidebar = within(screen.getByRole("complementary"));
+    const ace = sidebar.getByRole("button", { name: /Associate Cloud Engineer/ });
+    const count = QUESTION_SETS.filter((set) => set.id.startsWith("ace-comprehensive-")).length;
+    expect(ace).toHaveTextContent(`総合${count}回`);
+    await user.click(ace);
+    for (const label of ["総合問題7", "総合問題8", "総合問題9"]) {
+      await selectSet(user, label);
+      expect(
+        screen.getByText(new RegExp(`${label}・全50問・4択・5択（複数選択8問を含む）`)),
+      ).toBeInTheDocument();
+    }
+  });
+
   it("試験を選び直すと、その試験の問題集に切り替わる", async () => {
     const user = userEvent.setup();
     render(<QuizApp />);
