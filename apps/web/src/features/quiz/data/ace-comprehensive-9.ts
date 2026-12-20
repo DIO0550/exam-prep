@@ -344,19 +344,31 @@ export const ACE_COMPREHENSIVE_9: [Question, ...Question[]] = [
     source: at(13, "1.2"),
     field: S1,
     answer: 3,
-    text: "BigQuery に出力した課金データを請求書の月ごとに集計します。前月の利用分が遅れて今月の請求書に載った場合も、今月に含めたい。どの項目を月の判定に使いますか。",
+    text: "同じプロジェクトで複数の Compute Engine VM を運用しています。今後、どの VM にいくらかかったかを BigQuery で毎月分析したいと考えています。VM にラベルは付けていません。請求先アカウントでどのエクスポートを有効にしますか。",
     choices: [
-      { text: "export_time", note: "データが出力された時刻です。" },
-      { text: "usage_end_time", note: "サービスの利用終了日時です。" },
-      { text: "usage_start_time", note: "サービスの利用開始日時です。" },
-      { text: "invoice.month", note: "費用が請求された月です。これが正解。" },
+      {
+        text: "標準の使用料金データを BigQuery に出力する",
+        note: "プロジェクトやサービスごとに費用を集計できますが、個々の VM を識別する情報は含まれません。",
+      },
+      {
+        text: "サービスの料金表を BigQuery に出力する",
+        note: "各サービスの単価がわかります。どの VM をどれだけ使ったかはわかりません。",
+      },
+      {
+        text: "確約利用割引のメタデータを BigQuery に出力する",
+        note: "割引の契約を調べるための情報です。VM ごとの使用料金は含まれません。",
+      },
+      {
+        text: "詳細な使用料金データを BigQuery に出力する",
+        note: "Compute Engine の料金を個々の VM にひも付けて分析できます。これが正解。",
+      },
     ],
     explain:
-      "利用月と請求月が違う明細があります。請求書との照合では invoice.month を使い、利用状況の分析では利用日時を使い分けます。",
-    points: ["月末の利用分がどの請求書に載るかを考えます。"],
+      "今回は同じプロジェクト内の VM 同士で費用を比べます。詳細な使用料金データには、標準の項目に加えて、料金が発生した VM を特定する情報も含まれます。",
+    points: ["集計したい単位がプロジェクト全体か、個別のリソースかに注目します。"],
     learnMore: {
-      label: "標準の課金データ",
-      url: "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/standard-usage",
+      label: "Cloud Billing データのエクスポートの種類",
+      url: "https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery",
     },
   },
   {
