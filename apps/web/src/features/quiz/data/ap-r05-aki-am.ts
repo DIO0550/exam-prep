@@ -1678,7 +1678,7 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
     ],
   },
   {
-    source: at(23),
+    source: at(23, "選択肢の図表に説明を併記"),
     field: "ハードウェア",
     answer: 0,
     text: "真理値表に示す3入力多数決回路はどれか。",
@@ -1687,7 +1687,7 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
     },
     choices: [
       {
-        text: "",
+        text: "入力側はAND、最終段はOR",
         image: fig(
           "q23-choice-a",
           392,
@@ -1697,7 +1697,7 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
         note: "AB＋BC＋CA の形。3入力のうち2つ以上が1のときだけ出力が1になる。これが正解。",
       },
       {
-        text: "",
+        text: "入力側はXOR、最終段はOR",
         image: fig(
           "q23-choice-i",
           385,
@@ -1707,7 +1707,7 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
         note: "XOR は2つの入力が違うときに1。3つとも1のときに出力が0になり真理値表と合わない。",
       },
       {
-        text: "",
+        text: "入力側はOR、最終段はNAND",
         image: fig(
           "q23-choice-u",
           392,
@@ -1717,7 +1717,7 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
         note: "OR と NAND の組合せなので、多数が1のときに出力が0になり逆の動きになる。",
       },
       {
-        text: "",
+        text: "入力側はXOR、最終段はNAND",
         image: fig(
           "q23-choice-e",
           388,
@@ -3683,9 +3683,15 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
     },
     choices: [
       { text: "1", note: "図1の最早完了は28日、図2は27日なので1日短縮。これが正解。" },
-      { text: "2", note: "" },
+      {
+        text: "2",
+        note: "2日短縮するには26日以内に終える必要がある。変更しないDとGを通る経路だけで27日掛かる。",
+      },
       { text: "3", note: "E の経路（28日→25日）だけを見た値。A→B→D→G の27日を見落としている。" },
-      { text: "4", note: "" },
+      {
+        text: "4",
+        note: "並列区間では短いE1だけでなく長いE2の完了も待つので、この区間だけでも4日は短縮できない。",
+      },
     ],
     explain:
       "図1のクリティカルパスは A→B→E→H→I で 5＋8＋9＋4＋2＝28日。図2では E が E1（3）と E2（4）に分かれ、ダミー作業により E3 の開始は両方の完了を待つので 13＋4＝17日目から。E3 の2日を加えて19日、以降 H の4日と I の2日で25日。一方 A→B→D→G は 5＋8＋7＋7＝27日なので、全体は27日となり1日短縮できる。",
@@ -3895,7 +3901,10 @@ export const AP_R05_AKI_AM: [Question, ...Question[]] = [
       },
     },
     choices: [
-      { text: "0", note: "" },
+      {
+        text: "0",
+        note: "停止がなくても条件を満たすが、問われているのは許容できる最長時間。提供時間の1％までは余裕がある。",
+      },
       {
         text: "6",
         note: "サービス提供時間は696時間。その1％は6.96時間で、切り捨てると6時間。これが正解。",

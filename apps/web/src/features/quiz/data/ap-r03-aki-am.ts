@@ -1486,28 +1486,28 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(22),
+    source: at(22, "選択肢の図表に説明を併記"),
     field: "ハードウェア",
     answer: 0,
     text: "1桁の2進数A、Bを加算し、Xに桁上がり、Yに桁上げなしの和（和の1桁目）が得られる論理回路はどれか。",
     choices: [
       {
-        text: "",
+        text: "X は AND、Y は XOR",
         image: fig("q22-choice-a", 363, 164, "XはAND、Yは排他的論理和で構成した回路図"),
         note: "桁上がりX＝A AND B、和Y＝A XOR B。半加算器そのもの。これが正解。",
       },
       {
-        text: "",
+        text: "X は OR、Y は XOR",
         image: fig("q22-choice-i", 343, 164, "XはOR、Yは排他的論理和で構成した回路図"),
         note: "A＝B＝1のときXが1になるのは正しいが、A＝1・B＝0でもXが1になり桁上がりにならない。",
       },
       {
-        text: "",
+        text: "X は OR、Y は AND",
         image: fig("q22-choice-u", 343, 165, "XはOR、YはANDで構成した回路図"),
         note: "XとYの役割が入れ替わっている。",
       },
       {
-        text: "",
+        text: "X は AND、Y は OR",
         image: fig("q22-choice-e", 342, 165, "XはAND、YはORで構成した回路図"),
         note: "Yが論理和では、A＝B＝1のときYが1になってしまう（正しくは0）。",
       },
@@ -3285,13 +3285,13 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(49),
+    source: at(49, "選択肢の図表に説明を併記"),
     field: "開発技術",
     answer: 0,
     text: "アジャイル開発におけるプラクティスの一つであるバーンダウンチャートはどれか。ここで、図中の破線は予定又は予想を、実線は実績を表す。",
     choices: [
       {
-        text: "",
+        text: "残作業量と時間",
         image: fig(
           "q49-choice-a",
           464,
@@ -3301,7 +3301,7 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
         note: "残作業量が0へ向かって減っていく様子を表す。これがバーンダウンチャート。正解。",
       },
       {
-        text: "",
+        text: "発生不具合数と時間",
         image: fig(
           "q49-choice-i",
           461,
@@ -3311,7 +3311,7 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
         note: "初期故障と摩耗故障を表すバスタブ曲線。信頼性の話で、進捗管理ではない。",
       },
       {
-        text: "",
+        text: "累積バグ数と時間",
         image: fig(
           "q49-choice-u",
           459,
@@ -3321,7 +3321,7 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
         note: "信頼度成長曲線（ゴンペルツ曲線）。テストの収束を見る図。",
       },
       {
-        text: "",
+        text: "要員数と時間",
         image: fig("q49-choice-e", 455, 330, "縦軸が要員数で、階段状に増減するグラフ"),
         note: "要員計画と実績を表す図。残作業量ではない。",
       },
@@ -3498,7 +3498,7 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(52, "選択肢の図の凡例を問題文の図にまとめた"),
+    source: at(52, "選択肢の図の凡例を問題文の図にまとめた、選択肢の図表に説明を併記"),
     field: "プロジェクトマネジメント",
     answer: 1,
     text: "次のプレシデンスダイアグラムで表現されたプロジェクトスケジュールネットワーク図を、アローダイアグラムに書き直したものはどれか。ここで、プレシデンスダイアグラムの依存関係は全てFS関係とする。",
@@ -3512,12 +3512,12 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
     },
     choices: [
       {
-        text: "",
+        text: "ダミー作業なし",
         image: fig("q52-choice-a", 595, 219, "ダミー作業のないアローダイアグラム"),
         note: "AとFの依存関係が表現されていない。Fの前にAが終わっている必要がある。",
       },
       {
-        text: "",
+        text: "Aの終点からFの始点へ破線",
         image: fig(
           "q52-choice-i",
           594,
@@ -3527,7 +3527,7 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
         note: "A→Fだけをダミー作業で補っている。元の依存関係と過不足なく一致する。これが正解。",
       },
       {
-        text: "",
+        text: "Aの終点からFとHの始点へ破線",
         image: fig(
           "q52-choice-u",
           594,
@@ -3537,7 +3537,7 @@ export const AP_R03_AKI_AM: [Question, ...Question[]] = [
         note: "A→Fのダミーに加えてA→Hのダミーもある。A→HはA→F→Hで既に成り立つので、余計なダミー作業になっている。",
       },
       {
-        text: "",
+        text: "Aの終点からHの始点へ破線",
         image: fig(
           "q52-choice-e",
           594,

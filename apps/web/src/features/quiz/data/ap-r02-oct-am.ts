@@ -3697,13 +3697,13 @@ export const AP_R02_OCT_AM: [Question, ...Question[]] = [
     ],
   },
   {
-    source: at(55),
+    source: at(55, "選択肢の図表に説明を併記"),
     field: "サービスマネジメント",
     answer: 2,
     text: "ITサービスにおけるコンピュータシステムの利用に対する課金を逓減課金方式で行うときのグラフはどれか。ここで、グラフの縦軸は累計の課金額を示す。",
     choices: [
       {
-        text: "",
+        text: "使用量とともに下がる",
         image: fig(
           "q55-choice-a",
           445,
@@ -3713,7 +3713,7 @@ export const AP_R02_OCT_AM: [Question, ...Question[]] = [
         note: "累計の課金額が減っている。使えば使うほど総額が下がることになり、あり得ない。",
       },
       {
-        text: "",
+        text: "途中から一定になる",
         image: fig(
           "q55-choice-i",
           445,
@@ -3723,7 +3723,7 @@ export const AP_R02_OCT_AM: [Question, ...Question[]] = [
         note: "上限を超えると課金額が増えない、定額の上限付き（キャップ）方式。",
       },
       {
-        text: "",
+        text: "上昇の傾きが緩やかになる",
         image: fig(
           "q55-choice-u",
           445,
@@ -3733,7 +3733,7 @@ export const AP_R02_OCT_AM: [Question, ...Question[]] = [
         note: "使うほど単価が下がるので、傾きがだんだんゆるくなる。これが正解。",
       },
       {
-        text: "",
+        text: "上昇の傾きが急になる",
         image: fig("q55-choice-e", 445, 345, "使用量が増えるほど傾きが急になる右上がりのグラフ"),
         note: "使うほど単価が上がる逓増課金方式。設問とは逆。",
       },

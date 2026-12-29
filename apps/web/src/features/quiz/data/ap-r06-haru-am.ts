@@ -1407,7 +1407,7 @@ export const AP_R06_HARU_AM: [Question, ...Question[]] = [
     ],
   },
   {
-    source: at(21),
+    source: at(21, "選択肢の図表に説明を併記"),
     field: "ハードウェア",
     answer: 2,
     text: "入力がAとB、出力がYの論理回路を動作させたとき、図のタイムチャートが得られた。この論理回路として、適切なものはどれか。",
@@ -1421,20 +1421,22 @@ export const AP_R06_HARU_AM: [Question, ...Question[]] = [
     },
     choices: [
       {
-        text: "",
+        text: "排他的論理和（XOR）",
         image: fig("q21-choice-a", 199, 89, "入力側が二重線の排他的論理和（XOR）ゲートの図"),
+        note: "XORなら両入力が0の区間で出力が0になる。図では1。",
       },
       {
-        text: "",
+        text: "否定排他的論理和（XNOR）",
         image: fig(
           "q21-choice-i",
           205,
           89,
           "入力側が二重線で出力に丸が付いた否定排他的論理和（XNOR）ゲートの図",
         ),
+        note: "XNORなら両入力が1の区間で出力も1になる。図では0。",
       },
       {
-        text: "",
+        text: "否定論理積（NAND）",
         image: fig(
           "q21-choice-u",
           200,
@@ -1444,13 +1446,14 @@ export const AP_R06_HARU_AM: [Question, ...Question[]] = [
         note: "AとBがともに1のときだけYが0になり、タイムチャートと一致する。これが正解。",
       },
       {
-        text: "",
+        text: "否定論理和（NOR）",
         image: fig(
           "q21-choice-e",
           206,
           86,
           "論理和の形で出力に丸が付いた否定論理和（NOR）ゲートの図",
         ),
+        note: "NORなら片方だけが1でも出力は0になる。最初の区間と一致しない。",
       },
     ],
     explain:
@@ -3247,31 +3250,33 @@ export const AP_R06_HARU_AM: [Question, ...Question[]] = [
     ],
   },
   {
-    source: at(47),
+    source: at(47, "選択肢の図表に説明を併記"),
     field: "開発技術",
     answer: 2,
     text: "ソフトウェア信頼度成長モデルの一つであって、テスト工程においてバグが収束したと判定する根拠の一つとして使用するゴンペルツ曲線はどれか。",
     choices: [
       {
-        text: "",
+        text: "傾きが増し続ける曲線",
         image: fig(
           "q47-choice-a",
           410,
           325,
           "テスト項目消化数が増えるほど累積誤り検出数が加速度的に増える右上がりのグラフ",
         ),
+        note: "検出のペースが増え続け、終盤で収束する様子がない。",
       },
       {
-        text: "",
+        text: "傾きが一定の直線",
         image: fig(
           "q47-choice-i",
           409,
           326,
           "累積誤り検出数がテスト項目消化数に比例して増える直線のグラフ",
         ),
+        note: "直線ではテスト1件当たりの検出数が一定で、初期と終盤の違いがない。",
       },
       {
-        text: "",
+        text: "緩やかに始まり、中盤で急増して頭打ちになる曲線",
         image: fig(
           "q47-choice-u",
           409,
@@ -3281,13 +3286,14 @@ export const AP_R06_HARU_AM: [Question, ...Question[]] = [
         note: "立上り・急増・収束の3段階からなるS字曲線。これが正解。",
       },
       {
-        text: "",
+        text: "初めが最も急で、次第に傾きが小さくなる曲線",
         image: fig(
           "q47-choice-e",
           407,
           325,
           "初めに急増し、その後は緩やかに増えて頭打ちになる対数型のグラフ",
         ),
+        note: "開始時が最も急で、最初は緩やかに増え途中で加速する区間がない。",
       },
     ],
     explain:

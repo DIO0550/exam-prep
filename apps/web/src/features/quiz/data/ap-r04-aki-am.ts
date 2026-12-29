@@ -1571,13 +1571,13 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(23),
+    source: at(23, "選択肢の図表に説明を併記"),
     field: "ハードウェア",
     answer: 2,
     text: "入力XとYの値が同じときにだけ、出力Zに1を出力する回路はどれか。",
     choices: [
       {
-        text: "",
+        text: "上下の出力をANDでまとめる",
         image: fig(
           "q23-choice-a",
           507,
@@ -1587,7 +1587,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "X・Y と X̅・Y̅ の論理積になり、出力は常に0。",
       },
       {
-        text: "",
+        text: "上下の出力をORでまとめる",
         image: fig(
           "q23-choice-i",
           504,
@@ -1597,7 +1597,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "X＋Y と X̅＋Y̅ の論理和になり、出力は常に1。",
       },
       {
-        text: "",
+        text: "上下の出力をNANDでまとめる",
         image: fig(
           "q23-choice-u",
           516,
@@ -1607,7 +1607,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "ド・モルガンの法則で X・Y＋X̅・Y̅ になり、一致回路（XNOR）として働く。これが正解。",
       },
       {
-        text: "",
+        text: "上下の出力をNORでまとめる",
         image: fig(
           "q23-choice-e",
           519,

@@ -802,13 +802,13 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(24),
+    source: at(24, "選択肢の図表に説明を併記"),
     field: "サービスマネジメント",
     answer: 2,
     text: "ITサービスにおけるコンピュータシステムの利用に対する課金を逓減課金方式で行うときのグラフはどれか。",
     choices: [
       {
-        text: "",
+        text: "利用量とともに下がる",
         image: fig(
           "q24-choice-a",
           426,
@@ -818,7 +818,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
         note: "利用量が増えると料金の総額そのものが下がっている。逓減課金は総額ではなく単価が下がる方式。",
       },
       {
-        text: "",
+        text: "途中から一定になる",
         image: fig(
           "q24-choice-i",
           427,
@@ -828,7 +828,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
         note: "一定量までは従量で、それを超えると定額（上限あり）の方式。",
       },
       {
-        text: "",
+        text: "上昇の傾きが緩やかになる",
         image: fig(
           "q24-choice-u",
           426,
@@ -838,7 +838,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
         note: "料金は増えるが、利用量が増えるほど単価（傾き）が小さくなる。これが正解。",
       },
       {
-        text: "",
+        text: "上昇の傾きが急になる",
         image: fig(
           "q24-choice-e",
           427,

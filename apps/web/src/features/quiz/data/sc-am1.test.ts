@@ -50,19 +50,40 @@ it("支援士の午前Ⅰ・Ⅱは同じ13回を持ち、どちらも支援士�
   }
 });
 
-it("平成31年春は全55問の画像があり、図中の選択肢と解答ボタンの順番が一致する", () => {
+it("支援士の午前Ⅰ・Ⅱは本文、4択それぞれの解説、要点を持つ", () => {
+  const sets = [...questionSetsOf("SC1"), ...questionSetsOf("SC")];
+  for (const set of sets) {
+    for (const question of set.questions) {
+      const id = sourceId(question.source);
+      expect(question.text.trim(), id).not.toBe("");
+      expect(
+        question.points?.some((point) => point.trim()),
+        id,
+      ).toBe(true);
+      expect(question.choices, id).toHaveLength(4);
+      for (const choice of question.choices) {
+        expect(choice.text.trim(), id).toBeTruthy();
+        expect(choice.note?.trim(), id).toBeTruthy();
+      }
+    }
+  }
+});
+
+it("平成31年春は選択肢を並べ替えられ、図は個別の切り出しを使う", () => {
   const sets = [...questionSetsOf("SC1"), ...questionSetsOf("SC")];
   const questions = sets
     .filter((set) => set.id.startsWith("sc-h31-"))
     .flatMap((set) => set.questions);
   expect(questions).toHaveLength(55);
   for (const question of questions) {
-    const image = question.stem?.image;
-    if (!image) {
-      throw new Error(sourceId(question.source));
+    const id = sourceId(question.source);
+    expect(question.keepChoiceOrder, id).toBeFalsy();
+    const images = [question.stem?.image, ...question.choices.map((choice) => choice.image)];
+    for (const image of images) {
+      if (!image) continue;
+      expect(image.src, id).not.toMatch(/\/\d+\.webp$/);
+      expect(existsSync(join(process.cwd(), "public", image.src)), image.src).toBe(true);
     }
-    expect(existsSync(join(process.cwd(), "public", image.src)), image.src).toBe(true);
-    expect(question.keepChoiceOrder).toBe(true);
   }
 });
 
