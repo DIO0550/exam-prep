@@ -61,6 +61,7 @@ it("支援士の午前Ⅰ・Ⅱは本文、4択それぞれの解説、要点を
         id,
       ).toBe(true);
       expect(question.choices, id).toHaveLength(4);
+      expect(new Set(question.choices.map((choice) => choice.text.trim())).size, id).toBe(4);
       for (const choice of question.choices) {
         expect(choice.text.trim(), id).toBeTruthy();
         expect(choice.note?.trim(), id).toBeTruthy();
@@ -77,15 +78,27 @@ it("平成31年春は選択肢を並べ替えられ、図は個別の切り出�
     .filter((set) => set.id.startsWith("sc-h31-"))
     .flatMap((set) => set.questions);
   expect(questions).toHaveLength(55);
+  // 図の指定が抜けた場合や、原本の並びと違うグラフを割り当てた場合も検出する。
+  const dir = "/questions/sc-h31-haru-am1";
+  const stems: Record<string, string> = {
+    "sc-h31-haru-am1-07": `${dir}/q07.webp`,
+    "sc-h31-haru-am1-11": `${dir}/q11.webp`,
+    "sc-h31-haru-am1-19": `${dir}/q19.webp`,
+  };
+  const graphs = ["a", "i", "u", "e"].map((key) => `${dir}/q17-choice-${key}.webp`);
   for (const question of questions) {
     const id = sourceId(question.source);
     expect(question.keepChoiceOrder, id).toBeFalsy();
-    const images = [question.stem?.image, ...question.choices.map((choice) => choice.image)];
-    for (const image of images) {
-      if (!image) continue;
-      expect(image.src, id).not.toMatch(/\/\d+\.webp$/);
-      expect(existsSync(join(process.cwd(), "public", image.src)), image.src).toBe(true);
+    expect(question.stem?.image?.src, id).toBe(stems[id]);
+    const choices = question.choices.map((choice) => choice.image?.src);
+    if (id === "sc-h31-haru-am1-17") {
+      expect(choices, id).toEqual(graphs);
+    } else {
+      expect(choices.some(Boolean), id).toBe(false);
     }
+  }
+  for (const src of [...Object.values(stems), ...graphs]) {
+    expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
   }
 });
 
