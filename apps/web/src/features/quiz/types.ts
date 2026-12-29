@@ -155,8 +155,6 @@ export type Choice = {
 
 /** 問題文に添えられるもの。図は原本切り出し、表と箇条書きは HTML で組む（docs 3.5）。 */
 export type Stem = {
-  /** 本文と選択肢を含む原本は、別タブでも読めるようにする。 */
-  fullPage?: boolean;
   image?: QuestionImage;
   list?: { title?: string; items: string[] };
   /** headers は省略可。原本に見出し行が無い表を、見出しを捏造せずに持つため。 */

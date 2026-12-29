@@ -1,4 +1,5 @@
 import type { Question, Source } from "../types";
+import { AUDIT, COMMIT, MITRE, PQC } from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和7年度 秋期 午前Ⅱ（問1〜問25）。
@@ -155,6 +156,7 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "PQC は「量子コンピュータで動く暗号」ではなく「量子コンピュータに破られない暗号」。量子力学を使って鍵を配送する量子鍵配送（QKD）とは別物。",
       "NIST は格子暗号の ML-KEM（旧 CRYSTALS-Kyber）や ML-DSA（旧 CRYSTALS-Dilithium）などを標準化している。",
     ],
+    figure: PQC,
   },
   {
     source: at(4),
@@ -398,6 +400,15 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "計算量的安全性の暗号は、計算機の進歩（量子コンピュータを含む）で破られる可能性がある。",
       "ワンタイムパッドは鍵を平文と同じ長さだけ用意し、安全に配送して、二度と使わない必要があるため、実用は限られる。",
     ],
+    figure: {
+      type: "flow",
+      caption: "ワンタイムパッドの前提を一つずつ確認する",
+      steps: [
+        { actor: "生成", text: "平文と独立な一様ランダムの秘密鍵を用意する" },
+        { actor: "長さ", text: "平文と同じ長さを確保する" },
+        { actor: "利用", text: "一度の暗号化だけで使い、再利用しない" },
+      ],
+    },
   },
   {
     source: at(10),
@@ -428,6 +439,16 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "生体認証では、特徴が時間とともに変わるかどうか（経年変化）が運用の手間に直結する。顔は変化があり、虹彩・静脈は変化が小さい。",
       "IC カードは、接触型が端子から、非接触型が電磁誘導で電力を得る。",
     ],
+    figure: {
+      type: "table",
+      caption: "生体認証で読み取る場所を区別する",
+      headers: ["対象", "身体のどこを見るか"],
+      rows: [
+        ["虹彩", "瞳孔の周りの模様"],
+        ["網膜", "眼球の奥の血管の分布"],
+        ["静脈", "手のひらや指の内部の血管の分布"],
+      ],
+    },
   },
   {
     source: at(11),
@@ -498,6 +519,7 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "MITRE が手掛けるもの：CVE、CWE（脆弱性の種類の分類）、ATT&CK。",
       "NIST は CSF や SP 800 シリーズ、CVSS を使った NVD（脆弱性データベース）を運営する。",
     ],
+    figure: MITRE,
   },
   {
     source: at(13),
@@ -528,6 +550,16 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "CSIRT＝自社の情報システムを守る、PSIRT＝自社が出荷した製品の利用者を守る。",
       "PSIRT は外部の発見者や JPCERT/CC などの調整機関と連携して、脆弱性情報を公表する。",
     ],
+    figure: {
+      type: "table",
+      caption: "インシデントの対象と担当チームの対応",
+      headers: ["場面", "主な窓口"],
+      rows: [
+        ["自社が販売する製品に脆弱性の報告", "PSIRT"],
+        ["自社内の業務端末に感染の疑い", "CSIRT"],
+        ["監視中に異常な通信を検知・分析", "SOC"],
+      ],
+    },
   },
   {
     source: at(14),
@@ -552,6 +584,15 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "シグネチャ（既知の攻撃パターン）ではなく、ふだんとの違いで検知するのが特徴。",
       "SIEM に組み込まれて提供されることも多い。",
     ],
+    figure: {
+      type: "flow",
+      caption: "UEBAで普段との差を調べる例",
+      steps: [
+        { actor: "平常時", text: "人や端末ごとに利用時間帯やアクセス量を把握" },
+        { actor: "今回", text: "深夜にいつもの数十倍の読取りを観測" },
+        { actor: "判断", text: "偏りを手掛かりに担当者が業務上の理由を確認" },
+      ],
+    },
   },
   {
     source: at(15),
@@ -582,6 +623,16 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "CSPM＝設定（姿勢）の管理、CWPP＝仮想マシンやコンテナなどワークロードの保護、CASB＝クラウド利用の可視化と制御。",
       "Posture（態勢）は、システムがどういう設定・状態にあるかを指す。",
     ],
+    figure: {
+      type: "table",
+      caption: "クラウドで監視する対象の違い",
+      headers: ["仕組み", "着目するもの", "具体例"],
+      rows: [
+        ["CSPM", "クラウドの設定状態", "保存先の公開設定や過剰な権限"],
+        ["CASB", "利用者とクラウドのやり取り", "未承認サービスへのファイル転送"],
+        ["UEBA", "人や機器の行動の変化", "普段と異なる時間帯の大量操作"],
+      ],
+    },
   },
   {
     source: at(16),
@@ -730,6 +781,17 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "名前に XML とあるが、現在は JSON でやり取りするのが一般的。",
       "DOM＝文書を木として操作する API、SAX＝XML を流し読みする API。どちらも通信は行わない。",
     ],
+    figure: {
+      type: "sequence",
+      caption: "Ajaxでページの一部だけを更新する例",
+      actors: ["ページ内の処理", "Webサーバ"],
+      steps: [
+        { from: "ページ内の処理", to: "Webサーバ", label: "検索候補を非同期に要求" },
+        { over: ["ページ内の処理"], note: "返答を待つ間も入力を受け付ける" },
+        { from: "Webサーバ", to: "ページ内の処理", label: "候補データを返す", dashed: true },
+        { over: ["ページ内の処理"], note: "候補欄だけを更新" },
+      ],
+    },
   },
   {
     source: at(19),
@@ -802,18 +864,31 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "よく出るもの：200 OK、301 Moved Permanently、302 Found、401 Unauthorized、403 Forbidden、404 Not Found、500 Internal Server Error、503 Service Unavailable。",
     ],
-    figure: {
-      type: "table",
-      caption: "HTTP ステータスコードの分類",
-      headers: ["番台", "分類", "例"],
-      rows: [
-        ["1xx", "情報", "100 Continue"],
-        ["2xx", "成功", "200 OK"],
-        ["3xx", "リダイレクション", "301 Moved Permanently、302 Found"],
-        ["4xx", "クライアントエラー", "403 Forbidden、404 Not Found"],
-        ["5xx", "サーバエラー", "500 Internal Server Error、503 Service Unavailable"],
-      ],
-    },
+    figure: [
+      {
+        type: "table",
+        caption: "HTTP ステータスコードの分類",
+        headers: ["番台", "分類", "例"],
+        rows: [
+          ["1xx", "情報", "100 Continue"],
+          ["2xx", "成功", "200 OK"],
+          ["3xx", "リダイレクション", "301 Moved Permanently、302 Found"],
+          ["4xx", "クライアントエラー", "403 Forbidden、404 Not Found"],
+          ["5xx", "サーバエラー", "500 Internal Server Error、503 Service Unavailable"],
+        ],
+      },
+      {
+        type: "sequence",
+        caption: "転送先URLに移って成功するまでの応答例",
+        actors: ["ブラウザ", "Webサーバ"],
+        steps: [
+          { from: "ブラウザ", to: "Webサーバ", label: "旧URLへ要求" },
+          { from: "Webサーバ", to: "ブラウザ", label: "301と新しいURL", dashed: true },
+          { from: "ブラウザ", to: "Webサーバ", label: "新URLへ改めて要求" },
+          { from: "Webサーバ", to: "ブラウザ", label: "200とページ本文", dashed: true },
+        ],
+      },
+    ],
   },
   {
     source: at(21),
@@ -844,6 +919,7 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "データベース本体への反映はチェックポイントなどで後から行えばよい。コミットの条件は「ログが不揮発の媒体に書かれたこと」。",
       "メモリ上のバッファへの書込みだけでは、電源断で失われるので永続性を保証できない。",
     ],
+    figure: COMMIT,
   },
   {
     source: at(22),
@@ -952,6 +1028,15 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "派遣契約の場合は、派遣先の指揮命令の下で創作するので、派遣先に帰属するのが原則。請負との違いが問われやすい。",
       "著作者人格権は譲渡できないので、譲渡契約では「著作者人格権を行使しない」旨も定めることが多い。",
     ],
+    figure: {
+      type: "flow",
+      caption: "設問の開発請負契約で権利の帰属を判断する",
+      steps: [
+        { actor: "創作", text: "受注側の従業員が職務上プログラムを作る" },
+        { actor: "当初の帰属", text: "設問の法人著作の条件を満たすので受注企業に帰属" },
+        { actor: "契約", text: "注文者への譲渡の定めはなく、納品だけでは移転しない" },
+      ],
+    },
   },
   {
     source: at(24),
@@ -1032,5 +1117,6 @@ export const SC_R07_AKI_AM2: [Question, ...Question[]] = [
       "監査リスク＝固有リスク×統制リスク×発見リスク。監査人が直接コントロールできるのは発見リスクだけ。",
       "監査リスクは「ゼロにする」のではなく「合理的に低い水準に抑える」。",
     ],
+    figure: AUDIT,
   },
 ];

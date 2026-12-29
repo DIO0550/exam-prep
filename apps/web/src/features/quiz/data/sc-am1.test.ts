@@ -50,19 +50,55 @@ it("支援士の午前Ⅰ・Ⅱは同じ13回を持ち、どちらも支援士�
   }
 });
 
-it("平成31年春は全55問の画像があり、図中の選択肢と解答ボタンの順番が一致する", () => {
+it("支援士の午前Ⅰ・Ⅱは本文、4択それぞれの解説、要点を持つ", () => {
+  const sets = [...questionSetsOf("SC1"), ...questionSetsOf("SC")];
+  for (const set of sets) {
+    for (const question of set.questions) {
+      const id = sourceId(question.source);
+      expect(question.text.trim(), id).not.toBe("");
+      expect(
+        question.points?.some((point) => point.trim()),
+        id,
+      ).toBe(true);
+      expect(question.choices, id).toHaveLength(4);
+      expect(new Set(question.choices.map((choice) => choice.text.trim())).size, id).toBe(4);
+      for (const choice of question.choices) {
+        expect(choice.text.trim(), id).toBeTruthy();
+        expect(choice.note?.trim(), id).toBeTruthy();
+        // シャッフルしても、直前の選択肢を読まずに理由が分かるようにする。
+        expect(choice.note, id).not.toContain("同上");
+      }
+    }
+  }
+});
+
+it("平成31年春は選択肢を並べ替えられ、図は個別の切り出しを使う", () => {
   const sets = [...questionSetsOf("SC1"), ...questionSetsOf("SC")];
   const questions = sets
     .filter((set) => set.id.startsWith("sc-h31-"))
     .flatMap((set) => set.questions);
   expect(questions).toHaveLength(55);
+  // 図の指定が抜けた場合や、原本の並びと違うグラフを割り当てた場合も検出する。
+  const dir = "/questions/sc-h31-haru-am1";
+  const stems: Record<string, string> = {
+    "sc-h31-haru-am1-07": `${dir}/q07.webp`,
+    "sc-h31-haru-am1-11": `${dir}/q11.webp`,
+    "sc-h31-haru-am1-19": `${dir}/q19.webp`,
+  };
+  const graphs = ["a", "i", "u", "e"].map((key) => `${dir}/q17-choice-${key}.webp`);
   for (const question of questions) {
-    const image = question.stem?.image;
-    if (!image) {
-      throw new Error(sourceId(question.source));
+    const id = sourceId(question.source);
+    expect(question.keepChoiceOrder, id).toBeFalsy();
+    expect(question.stem?.image?.src, id).toBe(stems[id]);
+    const choices = question.choices.map((choice) => choice.image?.src);
+    if (id === "sc-h31-haru-am1-17") {
+      expect(choices, id).toEqual(graphs);
+    } else {
+      expect(choices.some(Boolean), id).toBe(false);
     }
-    expect(existsSync(join(process.cwd(), "public", image.src)), image.src).toBe(true);
-    expect(question.keepChoiceOrder).toBe(true);
+  }
+  for (const src of [...Object.values(stems), ...graphs]) {
+    expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
   }
 });
 

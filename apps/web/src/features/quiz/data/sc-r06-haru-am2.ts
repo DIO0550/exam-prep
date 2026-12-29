@@ -1,4 +1,20 @@
 import type { Question, Source } from "../types";
+import {
+  CA,
+  CAA,
+  CASB,
+  CONTROL,
+  CRL,
+  CSRF,
+  DOT1X,
+  FIPS,
+  HSTS,
+  IMAPS,
+  MAC,
+  MAIL_TLS,
+  OWE,
+  SAML,
+} from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和6年度 春期 午前Ⅱ（問1〜問25）。
@@ -65,6 +81,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "Cookie の SameSite 属性も、他サイトからのリクエストに Cookie を付けさせない CSRF 対策になる。",
     ],
+    figure: CSRF,
   },
   {
     source: at(2),
@@ -95,6 +112,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
       "第三者に対しても送信者を証明したいときは、送信者の秘密鍵によるデジタル署名を使う。",
       "MAC＝共通鍵（当事者間でのみ検証）、デジタル署名＝秘密鍵で署名し公開鍵で誰でも検証。",
     ],
+    figure: MAC,
   },
   {
     source: at(3),
@@ -122,6 +140,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "認証局の機能は、申請者の本人確認と申請の審査を行う登録局（RA）と、審査を通った申請に基づいて証明書を作成し、認証局の秘密鍵で署名して発行する発行局（IA）に分けられる。RA の役割は本人確認と、発行申請の承認・却下である。",
     points: ["RA＝審査の窓口、IA＝署名と発行。"],
+    figure: CA,
   },
   {
     source: at(4),
@@ -140,6 +159,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "SAML（Security Assertion Markup Language）は OASIS が策定した XML ベースの仕様で、認証の結果、利用者の属性、認可の決定をアサーションとして異なる組織の間で安全に交換する。異なるドメインの Web サイト間でのシングルサインオン（フェデレーション）に使われる。",
     points: ["SAML のアサーションには XML Signature で署名する。"],
+    figure: SAML,
   },
   {
     source: at(5),
@@ -167,6 +187,16 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "SYN/ACK は SYN を受け取ったサーバが返す応答である。攻撃者が送信元をランダムに偽装した SYN を A の 80/tcp に大量に送ると（SYN フラッド攻撃）、A は偽の送信元に SYN/ACK を返し、未使用のアドレスにもそれが届く（バックスキャッタ）。したがって A を攻撃先とするサービス妨害攻撃と推定できる。",
     points: ["未使用の IP アドレス空間に届く通信を観測することをダークネット観測という。"],
+    figure: {
+      type: "sequence",
+      caption: "未使用アドレスへの応答を受信記録から読み取る",
+      actors: ["観測点", "外部サーバ"],
+      steps: [
+        { from: "外部サーバ", to: "観測点", label: "要求していないSYN/ACKが到着", dashed: true },
+        { over: ["観測点"], note: "対応する送信記録はない" },
+        { over: ["観測点"], note: "第三者の通信への応答を疑う" },
+      ],
+    },
   },
   {
     source: at(6),
@@ -196,6 +226,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "CRL は定期的に更新される一覧。リアルタイムに個別の証明書の状態を問い合わせるのが OCSP。",
     ],
+    figure: CRL,
   },
   {
     source: at(7),
@@ -223,6 +254,15 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "ISMAP-LIU は、ISMAP の枠組みのうち、機密性の低い情報を扱うなどリスクの小さな業務・情報の処理に用いる SaaS を対象とした制度である。通常の ISMAP より評価の対象となる管理策を絞り込み、より簡易な手続でクラウドサービスを登録できるようにしている。",
     points: ["ISMAP＝政府調達向けのクラウドサービス評価制度。ISMAP-LIU はその低リスク用途版。"],
+    figure: {
+      type: "table",
+      caption: "政府向けクラウド評価制度の対象範囲",
+      headers: ["枠組み", "選定時の着目点"],
+      rows: [
+        ["ISMAP", "政府情報システムで利用するクラウドの管理策"],
+        ["ISMAP-LIU", "影響度が低い業務・情報を扱うSaaSへの適用条件"],
+      ],
+    },
   },
   {
     source: at(8),
@@ -246,6 +286,17 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "成熟度モデルは対象で区別する：SIM3＝インシデント管理、SAMM＝ソフトウェアセキュリティ、CMMI＝開発プロセス。",
     ],
+    figure: {
+      type: "table",
+      caption: "SIM3が評価するインシデント対応の成熟度",
+      headers: ["分野", "確認例"],
+      rows: [
+        ["組織", "権限と責任の範囲"],
+        ["人", "担当者の技能と教育"],
+        ["ツール", "連絡・分析に使う環境"],
+        ["プロセス", "受付から解決までの手順"],
+      ],
+    },
   },
   {
     source: at(9),
@@ -305,6 +356,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "FIPS PUB 140-3 は、米国 NIST が定めた暗号モジュールのセキュリティ要求事項で、暗号アルゴリズムの実装、鍵の管理、物理的な耐タンパ性などについて、4段階のセキュリティレベルで要求を規定している。日本の JCMVP（暗号モジュール試験及び認証制度）も対応する国際規格 ISO/IEC 19790 に基づいている。",
     points: ["FIPS 140-3 は ISO/IEC 19790 を基にしている。"],
+    figure: FIPS,
   },
   {
     source: at(11),
@@ -332,6 +384,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "CASB（Cloud Access Security Broker）は、組織の利用者とクラウドサービスの間に入り、クラウドサービスの利用状況の可視化、利用の制御、データ保護、脅威防御を行う仕組みである。プロキシのログなどから従業員が利用しているクラウドサービスを洗い出し、許可されていないサービスの利用（シャドー IT）を発見できる。",
     points: ["CASB の 4 機能：可視化、コンプライアンス、データセキュリティ、脅威防御。"],
+    figure: CASB,
   },
   {
     source: at(12),
@@ -361,6 +414,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "OWE は暗号化はするが、アクセスポイントの認証はしないので、偽のアクセスポイントには対処できない。",
     ],
+    figure: OWE,
   },
   {
     source: at(13),
@@ -390,6 +444,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "初回アクセスの HTTP も守りたい場合は、ブラウザに組み込まれた HSTS プリロードリストに登録する。",
     ],
+    figure: HSTS,
   },
   {
     source: at(14),
@@ -417,6 +472,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "IEEE 802.1X は、サプリカント（認証を要求するクライアントの装置やソフトウェア）、オーセンティケータ（クライアントを接続させるスイッチやアクセスポイント）、認証サーバの3者で構成される。サプリカントは EAP で認証情報を送り、オーセンティケータはそれを認証サーバに中継し、認証に成功したらポートを開放する。",
     points: ["サプリカント（申請者）― オーセンティケータ（認証の窓口）― 認証サーバ。"],
+    figure: DOT1X,
   },
   {
     source: at(15),
@@ -444,6 +500,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "CAA レコードは、ドメイン名の管理者が、そのドメインのサーバ証明書を発行してよい認証局を DNS に登録しておく仕組みである。認証局は証明書を発行する前に CAA レコードを確認することが義務付けられており、自分が指定されていなければ発行しない。これにより、指定外の認証局からの誤発行や不正な発行を防げる。",
     points: ["CAA はドメイン管理者が設定し、確認するのは認証局（ブラウザではない）。"],
+    figure: CAA,
   },
   {
     source: at(16, "選択肢の表を1行ずつの記述に変更"),
@@ -471,16 +528,19 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "PGP と S/MIME は、メール本文を送信者から受信者までエンドツーエンドで暗号化・署名する方式で、利用者（メールアドレス）ごとに公開鍵の対を用意する。SMTP over TLS（STARTTLS など）は、メールサーバ間やクライアントとサーバ間の通信路を TLS で暗号化する方式で、公開鍵（サーバ証明書）はメールサーバごとに用意する。",
     points: ["SMTP over TLS では、メールがサーバに保存されている間は暗号化されていない。"],
-    figure: {
-      type: "table",
-      caption: "電子メールの暗号化方式と、公開鍵を用意する単位",
-      headers: ["方式", "暗号化する範囲", "公開鍵の単位"],
-      rows: [
-        ["PGP", "メール本文（エンドツーエンド）", "メールアドレスごと"],
-        ["S/MIME", "メール本文（エンドツーエンド）", "メールアドレスごと"],
-        ["SMTP over TLS", "サーバ間などの通信路", "メールサーバごと"],
-      ],
-    },
+    figure: [
+      {
+        type: "table",
+        caption: "電子メールの暗号化方式と、公開鍵を用意する単位",
+        headers: ["方式", "暗号化する範囲", "公開鍵の単位"],
+        rows: [
+          ["PGP", "メール本文（エンドツーエンド）", "メールアドレスごと"],
+          ["S/MIME", "メール本文（エンドツーエンド）", "メールアドレスごと"],
+          ["SMTP over TLS", "サーバ間などの通信路", "メールサーバごと"],
+        ],
+      },
+      MAIL_TLS,
+    ],
   },
   {
     source: at(17),
@@ -508,6 +568,15 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "SBOM（ソフトウェア部品表）は、ソフトウェアを構成する OSS などのコンポーネントの名前、バージョン、ライセンス、依存関係などを一覧にしたものである。新しい脆弱性が公表されたときに、影響を受けるコンポーネントを含むソフトウェアをすぐに特定できるので、脆弱性管理に役立つ。",
     points: ["代表的な形式に SPDX と CycloneDX がある。"],
+    figure: {
+      type: "flow",
+      caption: "SBOMから影響を受ける製品を絞る例",
+      steps: [
+        { actor: "部品表", text: "製品ごとにライブラリ名とバージョンを記録" },
+        { actor: "照合", text: "公表された影響範囲と使用中のバージョンを比較" },
+        { actor: "対応", text: "該当製品の利用状況を調べ、更新の要否を判断" },
+      ],
+    },
   },
   {
     source: at(18),
@@ -531,6 +600,16 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "ポート番号＝トランスポート層（TCP・UDP）、IP アドレス・TTL・プロトコル番号＝ネットワーク層（IP）。",
     ],
+    figure: {
+      type: "table",
+      caption: "パケットを届ける情報と順序を制御する情報",
+      headers: ["ヘッダー", "含まれる情報の例"],
+      rows: [
+        ["IP", "送信元と宛先のIPアドレス"],
+        ["TCP", "ポート番号、シーケンス番号、確認応答番号"],
+        ["UDP", "ポート番号、長さ、チェックサム"],
+      ],
+    },
   },
   {
     source: at(19),
@@ -560,6 +639,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "25 番＝サーバ間のメール転送、587 番＝クライアントからの送信（認証あり）、465 番＝SMTP over TLS（SMTPS）。",
     ],
+    figure: IMAPS,
   },
   {
     source: at(20),
@@ -587,6 +667,16 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "Cache-Control: no-store は、応答の内容をブラウザのキャッシュにもプロキシのキャッシュにも保存させない指定で、個人情報などを含むページで使う。no-cache は名前に反して保存は許し、再利用する前にサーバへの確認（再検証）を求めるだけである。",
     points: ["no-cache は「確認なしにキャッシュを使うな」、no-store は「保存するな」。"],
+    figure: {
+      type: "table",
+      caption: "キャッシュへの保存と再利用を区別する",
+      headers: ["応答の指定", "保存", "次回の利用"],
+      rows: [
+        ["no-store", "保存しない", "保存した応答を再利用できない"],
+        ["no-cache", "保存は可能", "再利用前にサーバへ検証を求める"],
+        ["private", "共有キャッシュでは保存しない", "個人用キャッシュで条件に応じ再利用"],
+      ],
+    },
   },
   {
     source: at(21, "SQL文を問題文の箇条書きに移した"),
@@ -665,6 +755,15 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "ウォークスルーは、作成者が主体となり、複数の参加者と一緒に仕様書やソースコードに沿って処理の流れを机上でたどり（シミュレートし）、誤りや問題点を見つけるレビュー手法である。モデレーターが進行し、役割と手順を決めて行う形式的なレビューはインスペクションという。",
     points: ["ウォークスルー＝作成者が主導、インスペクション＝モデレーターが主導し手順が厳格。"],
+    figure: {
+      type: "flow",
+      caption: "作成者が中心となるウォークスルーの進め方",
+      steps: [
+        { actor: "準備", text: "作成者が処理の例と対象資料を用意する" },
+        { actor: "説明", text: "入力がどう変化して出力になるかを順にたどる" },
+        { actor: "確認", text: "参加者が疑問や抜けを指摘し、作成者が記録する" },
+      ],
+    },
   },
   {
     source: at(23),
@@ -692,15 +791,24 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "形式手法は、VDM や Z、B メソッドなど、数学的に厳密な意味をもつ形式仕様記述言語で仕様を記述し、満たすべき性質（安全性など）と仕様が整合していることを、定理証明やモデル検査によって論理的に検証する手法である。自然言語の仕様にありがちな曖昧さや矛盾を早い段階で取り除ける。",
     points: ["鉄道や航空、IC カードなど、高い信頼性が求められる分野で使われる。"],
+    figure: {
+      type: "flow",
+      caption: "形式手法で振替処理の仕様を確かめる例",
+      steps: [
+        { actor: "定義", text: "振替前後で二口座の残高の和が同じという条件を置く" },
+        { actor: "モデル化", text: "入金と引落しによる状態変化を数式で表す" },
+        { actor: "検証", text: "前提を満たす全ての操作で条件が保たれるか調べる" },
+      ],
+    },
   },
   {
-    source: at(24),
+    source: at(24, "選択肢の図表に説明を併記"),
     field: "サービスマネジメント",
     answer: 2,
     text: "ITサービスにおけるコンピュータシステムの利用に対する課金を逓減課金方式で行うときのグラフはどれか。",
     choices: [
       {
-        text: "",
+        text: "利用量とともに下がる",
         image: fig(
           "q24-choice-a",
           426,
@@ -710,7 +818,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
         note: "利用量が増えると料金の総額そのものが下がっている。逓減課金は総額ではなく単価が下がる方式。",
       },
       {
-        text: "",
+        text: "途中から一定になる",
         image: fig(
           "q24-choice-i",
           427,
@@ -720,7 +828,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
         note: "一定量までは従量で、それを超えると定額（上限あり）の方式。",
       },
       {
-        text: "",
+        text: "上昇の傾きが緩やかになる",
         image: fig(
           "q24-choice-u",
           426,
@@ -730,7 +838,7 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
         note: "料金は増えるが、利用量が増えるほど単価（傾き）が小さくなる。これが正解。",
       },
       {
-        text: "",
+        text: "上昇の傾きが急になる",
         image: fig(
           "q24-choice-e",
           427,
@@ -743,6 +851,23 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "逓減課金方式は、利用量が増えるほど単位当たりの料金（単価）が段階的に安くなる課金方式である。料金の総額は利用量とともに増えるが、グラフの傾き（単価）は利用量が増えるにつれて小さくなる。したがって、原点から上がり、傾きがだんだん緩やかになる折れ線が該当する。",
     points: ["逓減＝単価がだんだん減る、逓増＝単価がだんだん増える。総額ではなく傾きで見る。"],
+    figure: {
+      type: "chart",
+      caption: "逓減課金の例。利用量が同じ幅だけ増えても料金の増分は小さくなる",
+      x: { label: "利用量", min: 0, max: 30, ticks: [0, 10, 20, 30] },
+      y: { label: "料金（円）", min: 0, max: 200, ticks: [0, 100, 160, 190] },
+      series: [
+        {
+          label: "合計料金",
+          points: [
+            [0, 0],
+            [10, 100],
+            [20, 160],
+            [30, 190],
+          ],
+        },
+      ],
+    },
   },
   {
     source: at(25),
@@ -767,5 +892,6 @@ export const SC_R06_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "実施基準では、IT に係る全般統制の例として、システムの開発・保守に係る管理、システムの運用・管理、内外からのアクセス管理などのシステムの安全性の確保、外部委託に関する契約の管理を挙げている。入力情報の完全性・正確性・正当性の確保、エラーの修正と再処理、マスタ・データの維持管理などは、個々の業務処理に組み込まれた業務処理統制の例である。",
     points: ["全般統制＝複数の業務処理統制を支える基盤（開発・運用・アクセス管理・委託管理）。"],
+    figure: CONTROL,
   },
 ];

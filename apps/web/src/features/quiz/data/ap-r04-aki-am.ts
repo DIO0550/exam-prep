@@ -1571,13 +1571,13 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(23),
+    source: at(23, "選択肢の図表に説明を併記"),
     field: "ハードウェア",
     answer: 2,
     text: "入力XとYの値が同じときにだけ、出力Zに1を出力する回路はどれか。",
     choices: [
       {
-        text: "",
+        text: "上下の出力をANDでまとめる",
         image: fig(
           "q23-choice-a",
           507,
@@ -1587,7 +1587,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "X・Y と X̅・Y̅ の論理積になり、出力は常に0。",
       },
       {
-        text: "",
+        text: "上下の出力をORでまとめる",
         image: fig(
           "q23-choice-i",
           504,
@@ -1597,7 +1597,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "X＋Y と X̅＋Y̅ の論理和になり、出力は常に1。",
       },
       {
-        text: "",
+        text: "上下の出力をNANDでまとめる",
         image: fig(
           "q23-choice-u",
           516,
@@ -1607,7 +1607,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "ド・モルガンの法則で X・Y＋X̅・Y̅ になり、一致回路（XNOR）として働く。これが正解。",
       },
       {
-        text: "",
+        text: "上下の出力をNORでまとめる",
         image: fig(
           "q23-choice-e",
           519,
@@ -1677,8 +1677,8 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
         note: "26³＝17,576 で、3年後の13,824人を賄える。これが正解。",
       },
       { text: "4", note: "26⁴＝456,976。3桁で足りるので過大。" },
-      { text: "5", note: "同上。桁数を増やしすぎている。" },
-      { text: "6", note: "同上。" },
+      { text: "5", note: "5桁では26⁵＝11,881,376通り。必要な13,824人分は3桁で確保できる。" },
+      { text: "6", note: "6桁では26⁶＝308,915,776通り。13,824人に対する最小桁数を3桁超える。" },
     ],
     explain:
       "3年後の顧客数は 8,000×1.2³＝8,000×1.728＝13,824人。n桁の顧客コードで表せる組合せは 26ⁿ 通りで、26²＝676、26³＝17,576。13,824人を賄えるのは3桁からなので、少なくとも3桁必要である。",
@@ -4552,7 +4552,7 @@ export const AP_R04_AKI_AM: [Question, ...Question[]] = [
       },
       {
         text: "製造品質が担保されていることを確認できるように委託先と契約する。",
-        note: "同じく予防的な管理策。",
+        note: "委託先に品質の確認を求めるのは障害を未然に防ぐための契約で、発生後の対応計画ではない。",
       },
       {
         text: "複数の会社の見積りを比較検討して、委託先を選定する。",

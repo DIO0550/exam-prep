@@ -122,13 +122,13 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
     ],
   },
   {
-    source: at(2),
+    source: at(2, "選択肢の図表に説明を併記"),
     field: "基礎理論",
     answer: 0,
     text: "平均が60、標準偏差が10の正規分布を表すグラフはどれか。",
     choices: [
       {
-        text: "",
+        text: "60を中心に左右対称、60から70の幅が10",
         image: fig(
           "q02-choice-a",
           383,
@@ -138,7 +138,7 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
         note: "山の頂点が60にあり、そこから10離れた70が変曲点にあたる。平均60、標準偏差10の形。これが正解。",
       },
       {
-        text: "",
+        text: "60を中心に左右対称、55から65の幅が10",
         image: fig(
           "q02-choice-i",
           378,
@@ -148,13 +148,13 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
         note: "平均は60だが、幅10が55〜65に対応しているので標準偏差は5。ばらつきが小さすぎる。",
       },
       {
-        text: "",
+        text: "10と60に二つの山",
         image: fig("q02-choice-u", 383, 289, "10と60の2か所に頂点がある二つ山のグラフ"),
         note: "山が二つある分布で、そもそも正規分布ではない。",
       },
       {
-        text: "",
-        image: fig("q02-choice-e", 378, 285, "頂点が60にあり左右非対称な、右に裾を引くグラフ"),
+        text: "60が頂点で左側の裾が長い",
+        image: fig("q02-choice-e", 378, 285, "頂点が60にあり左右非対称な、左に裾を引くグラフ"),
         note: "左右非対称なので正規分布ではない。",
       },
     ],
@@ -1431,13 +1431,13 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(19),
+    source: at(19, "選択肢の図表に説明を併記"),
     field: "アルゴリズム",
     answer: 3,
     text: "ハッシュ表の理論的な探索時間を示すグラフはどれか。ここで、複数のデータが同じハッシュ値になることはないものとする。",
     choices: [
       {
-        text: "",
+        text: "増加が次第に急になる曲線",
         image: fig(
           "q19-choice-a",
           360,
@@ -1447,17 +1447,17 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
         note: "指数的に増える形。ハッシュ表の探索はデータ数に依存しない。",
       },
       {
-        text: "",
+        text: "原点を通る右上がりの直線",
         image: fig("q19-choice-i", 356, 388, "データの個数に比例して探索時間が増える直線"),
         note: "線形探索の形。ハッシュ表では衝突がなければ1回の計算で位置が決まる。",
       },
       {
-        text: "",
+        text: "増加が次第に緩やかになる曲線",
         image: fig("q19-choice-u", 360, 390, "増え方がしだいに緩やかになり一定値に近づく曲線"),
         note: "2分探索のような対数的な増え方に近い形。",
       },
       {
-        text: "",
+        text: "横軸に平行な直線",
         image: fig("q19-choice-e", 356, 391, "データの個数によらず探索時間が一定の水平な直線"),
         note: "衝突がなければハッシュ値の計算だけで位置が決まるので一定。これが正解。",
       },
@@ -1548,7 +1548,7 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
     },
   },
   {
-    source: at(21),
+    source: at(21, "選択肢の図表に説明を併記"),
     field: "ハードウェア",
     answer: 1,
     text: "NAND素子を用いた次の組合せ回路の出力Zを表す式はどれか。ここで、論理式中の“・”は論理積、“＋”は論理和、“X̅”はXの否定を表す。",
@@ -1562,22 +1562,22 @@ export const AP_R05_HARU_AM: [Question, ...Question[]] = [
     },
     choices: [
       {
-        text: "",
+        text: "X・Y",
         image: fig("q21-choice-a", 73, 39, "論理式 X・Y"),
         note: "論理積。NANDを3個つないだこの回路はAND回路ではない。",
       },
       {
-        text: "",
+        text: "X＋Y",
         image: fig("q21-choice-i", 73, 40, "論理式 X＋Y"),
         note: "1段目でXとYがそれぞれ否定され、2段目のNANDでド・モルガンの法則により論理和になる。これが正解。",
       },
       {
-        text: "",
+        text: "（X・Y）全体の否定",
         image: fig("q21-choice-u", 75, 52, "X・Yの上に否定を表す線を引いた式"),
         note: "否定論理積。2段目の入力が否定されていない場合の値。",
       },
       {
-        text: "",
+        text: "（X＋Y）全体の否定",
         image: fig("q21-choice-e", 75, 53, "X＋Yの上に否定を表す線を引いた式"),
         note: "否定論理和。X̅・Ȳ と等しく、2段目のNANDの否定を数えていない場合の値。",
       },
