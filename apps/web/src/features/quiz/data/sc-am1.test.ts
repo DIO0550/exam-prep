@@ -64,6 +64,8 @@ it("支援士の午前Ⅰ・Ⅱは本文、4択それぞれの解説、要点を
       for (const choice of question.choices) {
         expect(choice.text.trim(), id).toBeTruthy();
         expect(choice.note?.trim(), id).toBeTruthy();
+        // シャッフルしても、直前の選択肢を読まずに理由が分かるようにする。
+        expect(choice.note, id).not.toContain("同上");
       }
     }
   }
