@@ -1,4 +1,19 @@
 import type { Question, Source } from "../types";
+import {
+  CHAIN,
+  COMMAND,
+  COMMIT,
+  CRYPTORG,
+  DBMOVE,
+  DNSSEC,
+  KIT,
+  MITB,
+  NOTICE,
+  SAML,
+  SIDE,
+  SMTPAUTH,
+  STP,
+} from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和2年度 10月 午前Ⅱ（問1〜問25）。
@@ -77,6 +92,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "パラメータ user の値が「;cat /etc/passwd」になっている。シェルでは「;」でコマンドを区切れるので、CGI プログラムがこの値をシェルに渡すと、本来の処理の後に cat /etc/passwd が実行され、パスワードファイルの内容が表示されてしまう。これは OS コマンドインジェクションを狙った攻撃である。",
+    figure: COMMAND,
   },
   {
     source: at(2),
@@ -103,6 +119,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SAML は、認証結果・属性・認可の情報（アサーション）を XML で表し、異なるドメインのシステム間でやり取りするための OASIS の標準規格である。IdP が発行したアサーションを SP が信頼することで、ドメインをまたいだシングルサインオンを実現できる。",
+    figure: SAML,
   },
   {
     source: at(3),
@@ -129,6 +146,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "エクスプロイトコードは、ソフトウェアの脆弱性を突いて、攻撃者の意図した動作（任意のコードの実行や権限の奪取など）をさせるためのプログラムである。攻撃に使われる一方で、脆弱性が実際に悪用できるかを確かめたり、修正プログラムの効果を検証したりする目的で使われることもある。",
+    figure: KIT,
   },
   {
     source: at(4),
@@ -155,6 +173,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "サイドチャネル攻撃は、暗号装置の処理時間、消費電力、電磁波、エラーメッセージの違いなど、本来の入出力とは別の経路（サイドチャネル）から漏れる情報を観測し、暗号鍵などの秘密情報を推定する攻撃である。",
+    figure: SIDE,
   },
   {
     source: at(5),
@@ -181,6 +200,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "ブロックチェーンでは、取引データをまとめたブロックに直前のブロックのハッシュ値を含めて、鎖のようにつなげる。あるブロックを改ざんするとハッシュ値が変わり、後続のすべてのブロックとの整合がとれなくなるので、参加者は改ざんを検出できる。ハッシュ関数はブロックチェーンに欠かせない技術である。",
+    figure: CHAIN,
   },
   {
     source: at(6),
@@ -207,6 +227,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "NOTICE（National Operation Towards IoT Clean Environment）は、Mirai のように初期パスワードのままの IoT 機器が乗っ取られる被害を減らすための取組である。NICT がインターネット上の IoT 機器に、容易に推測されるパスワードでログインを試みるなどして、悪用されるおそれのある機器を特定する。その結果を ISP に通知し、ISP が機器の利用者に注意喚起する。",
+    figure: NOTICE,
   },
   {
     source: at(7),
@@ -233,6 +254,16 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "サイバー・フィジカル・セキュリティ対策フレームワーク（CPSF）は、サイバー空間とフィジカル空間が高度に融合した Society5.0 の産業社会で、サプライチェーン全体が直面するリスクを捉えるためのモデル（三層構造と 6 つの構成要素）を示し、必要なセキュリティ対策の全体像を整理したものである。",
+    figure: {
+      type: "table",
+      caption: "CPSFの三層からサプライチェーンを見る",
+      headers: ["層", "着目点の例"],
+      rows: [
+        ["企業間のつながり", "委託先や取引先との責任分担"],
+        ["現実とサイバー空間の接点", "センサーや制御機器の信頼性"],
+        ["サイバー空間のつながり", "組織間で流通するデータの保護"],
+      ],
+    },
   },
   {
     source: at(8),
@@ -259,6 +290,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "CRYPTREC（Cryptography Research and Evaluation Committees）は、総務省と経済産業省が中心となり、NICT と IPA が事務局を務める暗号技術の評価プロジェクトである。電子政府などで使う暗号技術の安全性を評価・監視し、CRYPTREC 暗号リストを作成するほか、暗号技術の利用促進や運用面での安全性向上に関する検討を行っている。",
+    figure: CRYPTORG,
   },
   {
     source: at(9),
@@ -285,6 +317,18 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "3D セキュアは、ネットショッピングでのクレジットカード決済のときに、カード発行会社が利用者本人を認証する仕組みである。カード番号や有効期限、セキュリティコードが盗まれても、発行会社に登録したパスワードやワンタイムパスワードなど本人しか知らない情報がなければ決済できないので、なりすましによる不正使用を防げる。",
+    figure: {
+      type: "sequence",
+      caption: "3Dセキュアでカード会員本人を確かめる場面の例",
+      actors: ["会員", "加盟店", "発行会社側"],
+      steps: [
+        { from: "会員", to: "加盟店", label: "カードで購入" },
+        { from: "加盟店", to: "発行会社側", label: "本人認証を依頼" },
+        { from: "発行会社側", to: "会員", label: "必要に応じて追加確認", dashed: true },
+        { from: "会員", to: "発行会社側", label: "本人確認への応答" },
+        { from: "発行会社側", to: "加盟店", label: "認証結果", dashed: true },
+      ],
+    },
   },
   {
     source: at(10),
@@ -311,6 +355,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "MITB 攻撃では、PC のブラウザに入り込んだマルウェアが、利用者がログインした後の送金内容（振込先や金額）をブラウザの中で書き換える。正規のサイトとの暗号化された通信の内側で起きるため、サーバ証明書やログイン認証の強化では防げない。トランザクション署名では、PC とは別のデバイスで取引内容から値を算出して銀行に送るので、銀行側で受け取った取引内容と照合して改ざんを検出できる。",
+    figure: MITB,
   },
   {
     source: at(11),
@@ -391,6 +436,16 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "Secure 属性は値を持たない属性で、Set-Cookie ヘッダーに「Secure」と書くだけで指定する。この属性が付いた cookie を、ブラウザは HTTPS で通信するときだけ送信し、平文の HTTP では送信しない。これにより、セッション ID などが盗聴されることを防げる。",
+    figure: {
+      type: "table",
+      caption: "Cookieの属性によって制限する対象が異なる",
+      headers: ["属性", "制限の対象"],
+      rows: [
+        ["Secure", "安全な通信路での送信に限定"],
+        ["HttpOnly", "スクリプトによる読取りを制限"],
+        ["SameSite", "サイトをまたぐ要求への付与を制限"],
+      ],
+    },
   },
   {
     source: at(13),
@@ -417,6 +472,15 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "ディジタルフォレンジックスは、不正アクセスや情報漏えいなどが起きたときに、コンピュータやネットワーク機器に残された記録を証拠として保全し、調査・分析して、法的な証拠として使えるようにする手法や技術の総称である。証拠能力を保つため、データの改変を防ぎ、取扱いの記録を残すことが重要になる。",
+    figure: {
+      type: "flow",
+      caption: "記録を証拠として扱うための作業",
+      steps: [
+        { actor: "保全", text: "原本を保護し、取得者や取得時刻を記録" },
+        { actor: "確認", text: "複製と原本のハッシュ値を照合" },
+        { actor: "調査", text: "複製上のログと他の記録を時系列で突き合わせる" },
+      ],
+    },
   },
   {
     source: at(14, "選択肢の表を1行ずつの記述に変更"),
@@ -464,6 +528,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
       "変更後に必要になるルールの例：WebAP サーバ → 変更後の DB サーバ、ODBC、許可。",
       "ステートフル型の FW は、許可した通信の戻りのパケットを自動で通すので、戻り方向のルールは要らない。",
     ],
+    figure: DBMOVE,
   },
   {
     source: at(15),
@@ -490,6 +555,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "DNSSEC では、権威 DNS サーバがゾーンのリソースレコードにデジタル署名を付けて公開する。DNS キャッシュサーバ（フルサービスリゾルバ）は、受け取った応答の署名を上位ゾーンから順にたどった公開鍵で検証し、正当な管理者が登録したもので改ざんされていないことを確認する。キャッシュポイズニングの対策になるが、通信内容を暗号化するものではない。",
+    figure: DNSSEC,
   },
   {
     source: at(16),
@@ -516,6 +582,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SMTP-AUTH は、SMTP を拡張して、メールクライアントがメールサーバに電子メールを送信するときに、利用者 ID とパスワードなどで利用者認証を行う仕組みである。認証された利用者だけが送信できるので、第三者による不正中継（踏み台）を防げる。",
+    figure: SMTPAUTH,
   },
   {
     source: at(17),
@@ -583,6 +650,17 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "IP アドレスがまだ決まっていない PC は、自分のサブネットも DHCP サーバの場所も知らないので、DHCPDISCOVER をリミテッドブロードキャストアドレス 255.255.255.255 宛てに送る。このブロードキャストはルータを越えないが、ルータで動いている DHCP リレーエージェントが受け取り、別のサブネットにある DHCP サーバへユニキャストで中継する。",
+    figure: {
+      type: "sequence",
+      caption: "DHCPでアドレスが決まるまでの初回取得例",
+      actors: ["端末", "DHCPサーバ"],
+      steps: [
+        { from: "端末", to: "DHCPサーバ", label: "DISCOVERで一斉に探索" },
+        { from: "DHCPサーバ", to: "端末", label: "OFFERで候補を提示", dashed: true },
+        { from: "端末", to: "DHCPサーバ", label: "REQUESTで候補を選択" },
+        { from: "DHCPサーバ", to: "端末", label: "ACKで割当てを確認", dashed: true },
+      ],
+    },
   },
   {
     source: at(19),
@@ -600,6 +678,17 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "RADIUS は、リモートアクセスサーバや無線 LAN のアクセスポイントなど（RADIUS クライアント）と RADIUS サーバとの間で、利用者の認証情報や、接続時間などのアカウンティング（課金・記録）情報をやり取りするプロトコルである。認証（Authentication）、認可（Authorization）、アカウンティング（Accounting）をまとめて AAA と呼ぶ。",
+    figure: {
+      type: "sequence",
+      caption: "RADIUSでサーバから見たクライアントは接続装置",
+      actors: ["利用端末", "接続装置", "RADIUS"],
+      steps: [
+        { from: "利用端末", to: "接続装置", label: "接続を要求" },
+        { from: "接続装置", to: "RADIUS", label: "Access-Request" },
+        { from: "RADIUS", to: "接続装置", label: "Access-Accept", dashed: true },
+        { from: "接続装置", to: "利用端末", label: "接続を許可", dashed: true },
+      ],
+    },
   },
   {
     source: at(20),
@@ -623,6 +712,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "レイヤ 2 スイッチで経路をループ状に冗長化すると、ブロードキャストフレームが回り続けるブロードキャストストームが起きる。スパニングツリープロトコル（STP）は、スイッチ同士で情報（BPDU）を交換し、一部のポートをブロッキング状態にして論理的にループのない木構造を作る。障害時にはブロッキングしていたポートを使って経路を切り替える。",
+    figure: STP,
   },
   {
     source: at(21),
@@ -649,6 +739,7 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "DBMS は、トランザクションの更新内容をすぐにデータベースへ書き込むとは限らない。その代わり、コミット情報を含むログをログファイル（ディスクなどの不揮発の記憶装置）に書き込んだ時点でコミット完了とする（WAL：ログ先行書込み）。こうしておけば、データベースへの反映前に障害が起きても、ログファイルからロールフォワードで更新を回復できる。",
+    figure: COMMIT,
   },
   {
     source: at(22),
@@ -669,6 +760,16 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "ペルソナは、システムの利用者を役割ごとに分析し、年齢、職業、目的、利用場面などを具体的に設定した典型的な人物像として描いたものである。開発者がペルソナの立場で考えることで、要件や画面の設計が利用者の実態からずれにくくなる。",
+    figure: {
+      type: "table",
+      caption: "ペルソナを一人の利用者として描く例",
+      headers: ["観点", "想定する内容"],
+      rows: [
+        ["役割", "複数店舗を担当する店長"],
+        ["場面", "移動中にスマートフォンを使う"],
+        ["目的", "欠品しそうな商品だけを短時間で確認する"],
+      ],
+    },
   },
   {
     source: at(23),
@@ -692,6 +793,15 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "ふりかえり（レトロスペクティブ）は、イテレーション（スクラムではスプリント）の最後に、チームでそのイテレーションの進め方を振り返り、うまくいったこと、問題点、次に試す改善策を話し合うプラクティスである。KPT（Keep、Problem、Try）などの手法がよく使われる。",
+    figure: {
+      type: "table",
+      caption: "スプリント終了時の二つの活動",
+      headers: ["活動", "見る対象", "次に決めること"],
+      rows: [
+        ["レビュー", "できた製品", "製品に必要な変更"],
+        ["ふりかえり", "チームの仕事の進め方", "次回試す改善策"],
+      ],
+    },
   },
   {
     source: at(24),
@@ -757,5 +867,14 @@ export const SC_R02_OCT_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "プライバシーマークの基準である JIS Q 15001 では、組織が取り扱う個人情報を特定して台帳で管理し、その内容を少なくとも年 1 回など定期的に確認して最新の状態に保つことを求めている。個人情報の取得時だけでなく、利用目的や保管方法の変更、廃棄などもあるので、新たな取得のときにしか見直さないのは不十分であり、指摘事項になる。",
+    figure: {
+      type: "flow",
+      caption: "新規取得がなくても台帳の点検が必要な理由",
+      steps: [
+        { actor: "取得時", text: "利用目的と保管場所を記録する" },
+        { actor: "運用中", text: "保管場所の変更や廃棄が発生する" },
+        { actor: "定期点検", text: "台帳の内容と実際の取扱いを照合して更新する" },
+      ],
+    },
   },
 ];

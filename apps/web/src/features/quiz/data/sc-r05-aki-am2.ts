@@ -1,4 +1,19 @@
 import type { Question, Source } from "../types";
+import {
+  COMMAND,
+  CPS,
+  DBMOVE,
+  DNSSEC,
+  IMAPS,
+  MINING,
+  MIRAI,
+  MITB,
+  NOTICE,
+  OAUTH,
+  SAML,
+  TLS13,
+  VA,
+} from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和5年度 秋期 午前Ⅱ（問1〜問25）。
@@ -65,6 +80,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "対策：シェルを呼び出す関数を使わない。使う場合は入力を許可リストで検査し、メタ文字をエスケープする。",
     ],
+    figure: COMMAND,
   },
   {
     source: at(2),
@@ -92,6 +108,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "TLS 1.3 では、暗号スイートが「AEAD（認証付き暗号）」と「HKDF で使うハッシュ関数」の組だけを表すように整理された。鍵交換と署名のアルゴリズムは暗号スイートとは別の拡張で交渉する。AES-GCM や ChaCha20-Poly1305 などの AEAD だけが使え、CBC モードや RC4 は廃止された。",
     points: ["TLS 1.3 の暗号スイート例：TLS_AES_128_GCM_SHA256、TLS_CHACHA20_POLY1305_SHA256。"],
+    figure: TLS13,
   },
   {
     source: at(3),
@@ -121,6 +138,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "PKI の役割分担：RA（本人確認・登録）、IA（証明書の発行と署名）、VA（失効状態の検証）。",
     ],
+    figure: VA,
   },
   {
     source: at(4),
@@ -183,6 +201,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "クリプトジャッキングは、他人の PC やサーバの CPU などを無断で使い、暗号資産のマイニングをさせる攻撃である。マルウェアを感染させる方法のほか、Web ページに埋め込んだスクリプトで閲覧者のブラウザにマイニングさせる方法もある。被害者は動作が重くなる、電気代が増えるといった影響を受ける。",
+    figure: MINING,
   },
   {
     source: at(6),
@@ -210,6 +229,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "Mirai は、ランダムに選んだ IP アドレスの IoT 機器（監視カメラやルータなど）に Telnet で接続し、初期設定のままのユーザ ID とパスワードでログインして感染を広げるマルウェアである。感染した機器はボットネットになり、C&C サーバからの指令で大規模な DDoS 攻撃を行う。",
     points: ["対策：IoT 機器の初期パスワードを変更し、不要な Telnet などのポートを閉じる。"],
+    figure: MIRAI,
   },
   {
     source: at(7),
@@ -236,6 +256,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "MITB（Man-in-the-Browser）攻撃では、PC のブラウザに入り込んだマルウェアが、利用者がログインした後の送金内容（振込先や金額）を書き換える。ログイン時の認証を強くしても防げない。トランザクション署名では、PC とは別のデバイス（ハードウェアトークンなど）に振込先口座番号などを入力して値を算出し、銀行に送る。銀行は受け取った取引内容から同じ値を計算して照合するので、PC 上で取引内容が改ざんされていれば不一致になり検出できる。",
+    figure: MITB,
   },
   {
     source: at(8),
@@ -262,6 +283,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SAML は、認証結果や属性などのセキュリティ情報（アサーション）を XML で表し、異なるドメインのシステム間でやり取りするための OASIS の標準規格である。IdP（認証を行う側）が発行したアサーションを SP（サービス提供側）が信頼することで、ドメインをまたいだシングルサインオンを実現できる。",
+    figure: SAML,
   },
   {
     source: at(9),
@@ -291,6 +313,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "CP（証明書ポリシー）は証明書の用途や適用範囲などの方針、CPS はそれを実現する運用の詳細。",
     ],
+    figure: CPS,
   },
   {
     source: at(10),
@@ -317,6 +340,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "NOTICE（National Operation Towards IoT Clean Environment）は、Mirai のように初期パスワードのままの IoT 機器が乗っ取られる被害を減らすための取組である。NICT がインターネット上の IoT 機器に、容易に推測されるパスワードでログインを試みるなどして、悪用されるおそれのある機器を特定する。その結果を ISP に通知し、ISP が機器の利用者に注意喚起する。",
+    figure: NOTICE,
   },
   {
     source: at(11),
@@ -347,6 +371,19 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
       "脅威は「損害の潜在的な原因」、脆弱性は「脅威に付け込まれる弱点」。",
       "リスクアセスメント＝リスク特定→リスク分析→リスク評価。その後にリスク対応。",
     ],
+    figure: {
+      type: "diagram",
+      caption: "リスク対応を決める前の三段階",
+      nodes: [
+        { id: "n0", label: "特定\n何が起きるか", col: 0, row: 0 },
+        { id: "n1", label: "分析\n影響と可能性", col: 0, row: 1 },
+        { id: "n2", label: "評価\n基準と比較", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(12),
@@ -374,6 +411,16 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "SCAP は、NIST が策定した、脆弱性管理やセキュリティ設定の検査を自動化するための基準群である。脆弱性を識別する CVE、脆弱性の深刻度を評価する CVSS、製品を識別する CPE、設定項目を識別する CCE、チェックリストを記述する XCCDF、検査言語の OVAL などで構成される。",
     points: ["SCAP の構成要素：CVE、CVSS、CPE、CCE、XCCDF、OVAL など。"],
+    figure: {
+      type: "table",
+      caption: "SCAPの構成要素を用途から読む",
+      headers: ["用途", "例"],
+      rows: [
+        ["対象を識別", "製品はCPE、脆弱性はCVE"],
+        ["深刻度を評価", "CVSS"],
+        ["検査を機械化", "チェックリストのXCCDF、検査内容のOVAL"],
+      ],
+    },
   },
   {
     source: at(13),
@@ -401,6 +448,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "DNSSEC では、権威 DNS サーバがゾーンのリソースレコードにデジタル署名（RRSIG）を付けて公開する。リゾルバ（フルサービスリゾルバ）は応答を受け取ったとき、上位ゾーンから順にたどった公開鍵で署名を検証し、応答が正当な管理者から来たもので改ざんされていないことを確認する。キャッシュポイズニング対策になるが、通信内容を暗号化するものではない。",
     points: ["DNS 通信の盗聴対策には DoT（DNS over TLS）や DoH（DNS over HTTPS）がある。"],
+    figure: DNSSEC,
   },
   {
     source: at(14),
@@ -428,6 +476,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "OAuth 2.0 は認可のためのプロトコルである。リソースオーナー（利用者）が認可サーバで同意すると、認可サーバはクライアント（サービス）にアクセストークンを発行する。クライアントはそのトークンを使い、利用者のパスワードを知らないまま、許可された範囲でリソースサーバにアクセスできる。",
     points: ["OAuth 2.0 に認証の仕組みを加えたものが OpenID Connect（ID トークンを発行する）。"],
+    figure: OAUTH,
   },
   {
     source: at(15),
@@ -454,6 +503,17 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SSH（Secure Shell）は、通信を暗号化し、パスワードや公開鍵による利用者認証を行って、遠隔のコンピュータに安全にログインするためのプロトコルである。平文でやり取りする Telnet や rlogin の代わりに使われる。",
+    figure: {
+      type: "sequence",
+      caption: "SSHで接続先と利用者を別々に確認する",
+      actors: ["管理端末", "サーバ"],
+      steps: [
+        { from: "サーバ", to: "管理端末", label: "ホスト鍵を使って接続先を証明", dashed: true },
+        { over: ["管理端末"], note: "信頼するホスト鍵か確認" },
+        { from: "管理端末", to: "サーバ", label: "保護された通信路で利用者認証" },
+        { from: "サーバ", to: "管理端末", label: "認証後に遠隔操作を許可", dashed: true },
+      ],
+    },
   },
   {
     source: at(16),
@@ -480,6 +540,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "IMAPS（IMAP over TLS）は、メール受信用の IMAP を TLS で包み、認証情報もメール本文も含めて通信全体を暗号化するプロトコルである（993 番ポート）。同様に POP3 を TLS で包んだものが POP3S（995 番ポート）である。",
+    figure: IMAPS,
   },
   {
     source: at(17, "選択肢の表を1行ずつの記述に変更"),
@@ -527,6 +588,7 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
       "変更後に必要になるルールの例：WebAP サーバ → 変更後の DB サーバ、ODBC、許可。",
       "ステートフル型の FW は、許可した通信の戻りのパケットを自動で通すので、戻り方向のルールは要らない。",
     ],
+    figure: DBMOVE,
   },
   {
     source: at(18),
@@ -553,16 +615,29 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "クラス C のネットワークはホスト部が 8 ビットある。4 つのサブネットに分けるにはホスト部の上位 2 ビットをサブネットに使う（2²＝4）。残りのホスト部は 6 ビットで、ネットワークアドレスとブロードキャストアドレスを除いて 2⁶−2＝62 ノードを収容でき、50 ノードの条件を満たす。サブネットマスクの第 4 オクテットは 11000000＝192 になる。",
-    figure: {
-      type: "calc",
-      caption: "サブネットマスクの求め方",
-      lines: [
-        { expr: "4 ＝ 2²", note: "サブネットを 4 つにするにはホスト部の上位 2 ビットを使う" },
-        { expr: "8 − 2 ＝ 6", note: "残りのホスト部は 6 ビット" },
-        { expr: "2⁶ − 2 ＝ 62", note: "1 サブネットに 62 ノードまで（50 以上を満たす）" },
-        { expr: "11000000（2 進）＝ 192", note: "サブネットマスクの第 4 オクテット" },
-      ],
-    },
+    figure: [
+      {
+        type: "calc",
+        caption: "サブネットマスクの求め方",
+        lines: [
+          { expr: "4 ＝ 2²", note: "上位2ビットで4区画に分割" },
+          { expr: "8 − 2 ＝ 6", note: "残りのホスト部は 6 ビット" },
+          { expr: "2⁶ − 2 ＝ 62", note: "利用可能な62台は必要な50台以上" },
+          { expr: "11000000（2 進）＝ 192", note: "サブネットマスクの第 4 オクテット" },
+        ],
+      },
+      {
+        type: "table",
+        caption: "/26で分割した四つの範囲（第4オクテット）",
+        headers: ["ネットワーク", "端末に割当て可能", "ブロードキャスト"],
+        rows: [
+          ["0", "1〜62", "63"],
+          ["64", "65〜126", "127"],
+          ["128", "129〜190", "191"],
+          ["192", "193〜254", "255"],
+        ],
+      },
+    ],
   },
   {
     source: at(19),
@@ -626,6 +701,17 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "DHCP の仕様（RFC 2131）では、クライアントは配布された IP アドレスを使い始める前に、そのアドレスを問い合わせる ARP 要求を送ることが推奨されている。応答が返ってくれば他のホストが既に使っていると分かるので、DHCPDECLINE を送ってそのアドレスを辞退する。",
+    figure: {
+      type: "sequence",
+      caption: "DHCPで提案されたIPv4アドレスの重複を検知した例",
+      actors: ["DHCPサーバ", "端末", "同一LAN"],
+      steps: [
+        { from: "DHCPサーバ", to: "端末", label: "アドレスを割当て" },
+        { from: "端末", to: "同一LAN", label: "ARPで使用状況を確認" },
+        { from: "同一LAN", to: "端末", label: "既存の端末から応答", dashed: true },
+        { from: "端末", to: "DHCPサーバ", label: "DHCPDECLINEで辞退", dashed: true },
+      ],
+    },
   },
   {
     source: at(21),
@@ -652,6 +738,16 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "データディクショナリ（システムカタログ）は、表や列の定義、索引、ビュー、ユーザーと権限など、データベースそのものを管理するための情報（メタデータ）を格納したものである。DBMS はこれを参照して SQL を解析・実行する。",
+    figure: {
+      type: "table",
+      caption: "業務データとデータの定義を区別する",
+      headers: ["調べるもの", "格納先の例"],
+      rows: [
+        ["商品番号101の価格", "商品表の行"],
+        ["価格列の型や桁数", "データディクショナリ"],
+        ["表に定義した索引や権限", "データディクショナリ"],
+      ],
+    },
   },
   {
     source: at(22),
@@ -678,6 +774,15 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "カオスエンジニアリングは、本番環境やステージング環境でサーバの停止やネットワーク遅延などの障害を意図的に起こし、システムがどう振る舞うかを観察して弱点を見つけ、修正することを繰り返す手法である。Netflix の Chaos Monkey が代表例として知られる。",
+    figure: {
+      type: "flow",
+      caption: "カオスエンジニアリングで回復性を確かめる例",
+      steps: [
+        { actor: "仮説", text: "一台が停止しても注文を受け付けられると予測する" },
+        { actor: "実験", text: "影響範囲と中止条件を決めて検証環境で障害を再現する" },
+        { actor: "観測", text: "注文成功率と復旧時間を平常時と比較する" },
+      ],
+    },
   },
   {
     source: at(23),
@@ -704,6 +809,16 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "スクラムは、スプリントと呼ぶ短い期間を繰り返して開発を進めるフレームワークで、役割（プロダクトオーナー、スクラムマスター、開発者）、イベント（スプリントプランニング、デイリースクラム、スプリントレビュー、スプリントレトロスペクティブ）、作成物（プロダクトバックログ、スプリントバックログ、インクリメント）と、それらを結び付けるルールから成る。",
+    figure: {
+      type: "flow",
+      caption: "スクラムの一つのスプリントで行うこと",
+      steps: [
+        { actor: "計画", text: "目標と取り組む項目を決める" },
+        { actor: "開発", text: "デイリースクラムで進み具合を点検して計画を調整する" },
+        { actor: "レビュー", text: "関係者と成果を確認する" },
+        { actor: "ふりかえり", text: "次のスプリントに向けて進め方を改善する" },
+      ],
+    },
   },
   {
     source: at(24),
@@ -736,6 +851,15 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "JIS Q 20000-1 の内部監査（9.2）は、SMS が「組織自体が規定した要求事項」と「この規格の要求事項」に適合しているか、また有効に実施・維持されているかの情報を提供するために、あらかじめ定めた間隔で組織が実施するものである。ISO/IEC 27001 などほかのマネジメントシステム規格でも同じ構成になっている。",
+    figure: {
+      type: "table",
+      caption: "サービスマネジメントの内部監査で見る二つの軸",
+      headers: ["観点", "照合するもの"],
+      rows: [
+        ["適合性", "組織の要求事項と規格の要求事項"],
+        ["有効性", "手順が実際に運用され、維持されていることを示す記録"],
+      ],
+    },
   },
   {
     source: at(25),
@@ -762,5 +886,14 @@ export const SC_R05_AKI_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "データの直接修正は、アプリケーションの入力チェックや承認の仕組みを経由しないため、承認、作業後の確認、ログによる追跡が欠かせない。更新ログ上でアプリケーション経由の更新として記録されていると、どのデータが直接修正されたのかを後から識別できず、不正や誤りを発見できない。このため監査人が指摘すべき事項になる。",
+    figure: {
+      type: "flow",
+      caption: "アプリを通さないデータ修正で補うべき統制",
+      steps: [
+        { actor: "事前", text: "対象・理由・変更内容を記録し、承認を得る" },
+        { actor: "実施", text: "権限を限定し、変更前後の値と実行記録を残す" },
+        { actor: "事後", text: "実施者以外が依頼内容と実際の結果を照合する" },
+      ],
+    },
   },
 ];

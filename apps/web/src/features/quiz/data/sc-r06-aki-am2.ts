@@ -1,4 +1,5 @@
 import type { Question, Source } from "../types";
+import { ADVERSARIAL, CONTROL, DOT1X, FRAME, MITRE, PQC, QKD, SAML, TDD } from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和6年度 秋期 午前Ⅱ（問1〜問25）。
@@ -51,6 +52,15 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "RADIUS は UDP、Diameter は TCP や SCTP を使う。Diameter はモバイル網（LTE など）の加入者管理に使われる。",
     ],
+    figure: {
+      type: "flow",
+      caption: "AAAを一回のサービス利用に当てはめる",
+      steps: [
+        { actor: "認証", text: "利用者が誰かを確かめる" },
+        { actor: "認可", text: "どの機能を利用できるかを決める" },
+        { actor: "アカウンティング", text: "利用時間や通信量を記録する" },
+      ],
+    },
   },
   {
     source: at(2),
@@ -80,6 +90,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "推論時の入力を細工する回避攻撃の一種。学習データを汚染するデータポイズニングとは攻撃の段階が違う。",
     ],
+    figure: ADVERSARIAL,
   },
   {
     source: at(3),
@@ -104,6 +115,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "MITRE ATT&CK は、実際のサイバー攻撃で観測された攻撃者の行動を、目的を表す戦術（Tactics、例：初期アクセス、権限昇格、横展開）と、それを達成する具体的な技術（Techniques）に分類したナレッジベースである。防御策の検討や検知ルールの評価、脅威情報の共有で共通の語彙として使われる。",
     points: ["CVSS＝深刻度の評価、ATT&CK＝攻撃手法の分類、STIX/TAXII＝脅威情報の記述と交換。"],
+    figure: MITRE,
   },
   {
     source: at(4),
@@ -133,6 +145,16 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "対策：NTP サーバで monlist を無効にする、外部からの問合せを制限する、ISP で送信元偽装パケットを遮断する。",
     ],
+    figure: {
+      type: "table",
+      caption: "反射による大量通信を受信側で区別する例",
+      headers: ["観測した通信", "関連するサービス"],
+      rows: [
+        ["時刻情報を含む大量の応答", "NTP"],
+        ["名前解決に関する大量の応答", "DNS"],
+        ["大量のエコー応答", "ICMP"],
+      ],
+    },
   },
   {
     source: at(5),
@@ -162,6 +184,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "PQC＝計算の難しさで守る（従来の計算機で動く）、量子暗号（QKD）＝量子力学の性質で鍵配送を守る。",
     ],
+    figure: PQC,
   },
   {
     source: at(6),
@@ -282,29 +305,32 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "エージェント方式：対象サーバにエージェント（モジュール）を組み込む。代理認証方式：クライアント側でログイン画面に代行入力する。",
     ],
-    figure: {
-      type: "table",
-      caption: "シングルサインオンの主な方式",
-      headers: ["方式", "仕組み", "特徴"],
-      rows: [
-        [
-          "エージェント",
-          "対象サーバに組み込んだエージェントが cookie を確認",
-          "対象サーバの改修が必要",
+    figure: [
+      {
+        type: "table",
+        caption: "シングルサインオンの主な方式",
+        headers: ["方式", "仕組み", "特徴"],
+        rows: [
+          [
+            "エージェント",
+            "対象サーバに組み込んだエージェントが cookie を確認",
+            "対象サーバの改修が必要",
+          ],
+          ["リバースプロキシ", "前段のリバースプロキシで認証", "全通信が集中する"],
+          [
+            "代理認証（代行入力）",
+            "クライアント側でログイン画面に自動入力",
+            "対象サーバの改修が不要",
+          ],
+          [
+            "フェデレーション（SAML など）",
+            "IdP が発行したアサーションを SP が検証",
+            "ドメインをまたげる",
+          ],
         ],
-        ["リバースプロキシ", "前段のリバースプロキシで認証", "全通信が集中する"],
-        [
-          "代理認証（代行入力）",
-          "クライアント側でログイン画面に自動入力",
-          "対象サーバの改修が不要",
-        ],
-        [
-          "フェデレーション（SAML など）",
-          "IdP が発行したアサーションを SP が検証",
-          "ドメインをまたげる",
-        ],
-      ],
-    },
+      },
+      SAML,
+    ],
   },
   {
     source: at(9),
@@ -332,6 +358,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "量子暗号（量子鍵配送、QKD）は、光子の状態に鍵の情報を載せて送る。量子の性質上、盗聴しようとして観測すると状態が変わるため、盗聴を検知できる。こうして安全に共有した乱数列を、平文と同じ長さの使い捨ての鍵（ワンタイムパッド）として使えば、情報理論的に安全な、原理的に解読できない通信が実現できる。",
     points: ["量子暗号（QKD）と、量子計算機に耐える PQC は別物。"],
+    figure: QKD,
   },
   {
     source: at(10),
@@ -358,6 +385,18 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "DMARC はヘッダーの From のドメインと、SPF・DKIM で認証されたドメインが一致しているか（アライメント）も確認する。",
     ],
+    figure: {
+      type: "flow",
+      caption: "DMARCが画面に表示されるFromと照合するもの",
+      steps: [
+        { actor: "SPF側", text: "認証に通った送信元のドメインとFromの整合を調べる" },
+        { actor: "DKIM側", text: "検証できた署名のドメインとFromの整合を調べる" },
+        {
+          actor: "判定",
+          text: "少なくとも一方が整合すれば合格。両方が満たさなければ公開ポリシーを参照",
+        },
+      ],
+    },
   },
   {
     source: at(11),
@@ -385,6 +424,18 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "SOAR は、セキュリティ製品や脅威インテリジェンスを連携させ（オーケストレーション）、アラートの調査や端末の隔離などの定型的な対応をプレイブックに従って自動化し（オートメーション）、インシデント対応を効率化する（レスポンス）技術である。SIEM が検知したアラートへの対応を自動化する形で組み合わせて使われることが多い。",
     points: ["SIEM＝ログを集めて分析し検知する、SOAR＝検知した後の対応を自動化する。"],
+    figure: {
+      type: "sequence",
+      caption: "SOARが製品を連携させる対応例",
+      actors: ["SIEM", "SOAR", "端末管理"],
+      steps: [
+        { from: "SIEM", to: "SOAR", label: "検知した事象を通知" },
+        { over: ["SOAR"], note: "定めた手順と承認条件を確認" },
+        { from: "SOAR", to: "端末管理", label: "対象端末の隔離を依頼" },
+        { from: "端末管理", to: "SOAR", label: "結果を返す", dashed: true },
+        { over: ["SOAR"], note: "対応履歴を記録" },
+      ],
+    },
   },
   {
     source: at(12),
@@ -420,10 +471,10 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
       x: { label: "WAF の判定", low: "正常と判定", high: "攻撃と判定" },
       y: { label: "実際の通信", low: "正常", high: "攻撃" },
       cells: [
-        { title: "フォールスネガティブ", note: "攻撃を見逃す（イ・エ）", tone: "ng" },
-        { title: "真陽性", note: "攻撃を正しく遮断する（ウ）", tone: "ok" },
+        { title: "フォールスネガティブ", note: "攻撃を見逃して通す", tone: "ng" },
+        { title: "真陽性", note: "攻撃を正しく遮断する", tone: "ok" },
         { title: "真陰性", note: "正常な通信を通す" },
-        { title: "フォールスポジティブ", note: "正常な通信を遮断する（ア）", tone: "accent" },
+        { title: "フォールスポジティブ", note: "正常な通信を誤って遮断する", tone: "accent" },
       ],
     },
   },
@@ -453,17 +504,35 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "インラインモードは IPS を通信経路上に直列に置き、通過する通信をその場で遮断できる設置方法である。ミラーポートなどから通信の複製を受け取るのはプロミスキャスモードで、通信そのものは止められない。検知方式は、既知の攻撃パターン（異常な通信）を定義して照合するシグネチャ型と、通常時の通信を定義してそこから外れたものを不正とみなすアノマリ型に分かれる。",
     points: ["アノマリ型は未知の攻撃も検知できる反面、誤検知が起きやすい。"],
-    figure: {
-      type: "table",
-      caption: "設置方法と検知方式の組合せ",
-      headers: ["選択肢", "設置方法", "検知方式"],
-      rows: [
-        ["ア", "ミラーポート（プロミスキャス）", "シグネチャ型"],
-        ["イ", "ミラーポート（プロミスキャス）", "アノマリ型"],
-        ["ウ", "通信経路上（インライン）", "シグネチャ型"],
-        ["エ", "通信経路上（インライン）", "アノマリ型"],
-      ],
-    },
+    figure: [
+      {
+        type: "table",
+        caption: "設置方法と検知方式の組合せ",
+        headers: ["選択肢", "設置方法", "検知方式"],
+        rows: [
+          ["ア", "ミラーポート（プロミスキャス）", "シグネチャ型"],
+          ["イ", "ミラーポート（プロミスキャス）", "アノマリ型"],
+          ["ウ", "通信経路上（インライン）", "シグネチャ型"],
+          ["エ", "通信経路上（インライン）", "アノマリ型"],
+        ],
+      },
+      {
+        type: "sequence",
+        caption: "インライン型IPSで通常時の振る舞いと比べる場合",
+        actors: ["送信元", "IPS", "宛先"],
+        steps: [
+          { from: "送信元", to: "IPS", label: "通信が必ず通る" },
+          { over: ["IPS"], note: "平常時からの逸脱を検知" },
+          {
+            from: "IPS",
+            to: "宛先",
+            label: "遮断条件を満たせば転送しない",
+            blocked: true,
+            tone: "ng",
+          },
+        ],
+      },
+    ],
   },
   {
     source: at(14),
@@ -491,6 +560,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "クリックジャッキングは、攻撃者のページの上に正規サイトのページを透明な iframe で重ねて表示し、利用者に見えているボタンをクリックさせたつもりで、正規サイトの操作（設定変更など）を行わせる攻撃である。X-Frame-Options（DENY または SAMEORIGIN）や、CSP の frame-ancestors ディレクティブで、他サイトのフレーム内での表示を禁止すると防げる。",
     points: ["X-Frame-Options：DENY＝全て禁止、SAMEORIGIN＝同一オリジンのみ許可。"],
+    figure: FRAME,
   },
   {
     source: at(15),
@@ -517,6 +587,15 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "TLS は TCP の信頼性（順序保証・再送）を前提にしているため、そのままでは UDP で使えない。",
     ],
+    figure: {
+      type: "table",
+      caption: "通信路の性質を保ったまま保護する",
+      headers: ["方式", "下位の通信例", "アプリから見たデータ"],
+      rows: [
+        ["TLS", "TCP", "順序のあるバイト列"],
+        ["DTLS", "UDP", "個別のデータグラム。欠落や順序の入替えがあり得る"],
+      ],
+    },
   },
   {
     source: at(16),
@@ -606,6 +685,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "サプリカント（PC）― オーセンティケータ兼 RADIUS クライアント（AP）― 認証サーバ兼 RADIUS サーバ。",
     ],
+    figure: DOT1X,
   },
   {
     source: at(18),
@@ -629,6 +709,13 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "L2TP 自体は暗号化機能をもたないので、IPsec と組み合わせた L2TP/IPsec として使われることが多い。",
     ],
+    figure: {
+      type: "array",
+      caption: "ESPトンネルモードの概念図。元のIPヘッダーも内側に入る",
+      cellWidth: 7,
+      headers: ["外側", "保護情報", "内側の宛先など", "ペイロード"],
+      rows: [{ label: "構成", cells: ["新IP", "ESP", "元IP", "元データ"], marked: [3] }],
+    },
   },
   {
     source: at(19),
@@ -659,18 +746,36 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
       "Time Exceeded は TTL 切れ（コード 0）と再組立てのタイムアウト（コード 1）の両方に使う。",
       "Redirect は経路を書き換えさせられるので、攻撃に悪用されないよう受け付けない設定にすることもある。",
     ],
-    figure: {
-      type: "table",
-      caption: "ICMP の主なメッセージ",
-      headers: ["メッセージ", "使われる場面"],
-      rows: [
-        ["Echo Request／Echo Reply", "ping による到達確認"],
-        ["Destination Unreachable", "宛先やポートに届かない、ソースルーティングの失敗など"],
-        ["Redirect", "より適切なルータを送信元に知らせる"],
-        ["Time Exceeded", "TTL が 0 になった、再組立てがタイムアウトした"],
-        ["Parameter Problem", "IP ヘッダーの内容に誤りがある"],
-      ],
-    },
+    figure: [
+      {
+        type: "table",
+        caption: "ICMP の主なメッセージ",
+        headers: ["メッセージ", "使われる場面"],
+        rows: [
+          ["Echo Request／Echo Reply", "ping による到達確認"],
+          ["Destination Unreachable", "宛先やポートに届かない、ソースルーティングの失敗など"],
+          ["Redirect", "より適切なルータを送信元に知らせる"],
+          ["Time Exceeded", "TTL が 0 になった、再組立てがタイムアウトした"],
+          ["Parameter Problem", "IP ヘッダーの内容に誤りがある"],
+        ],
+      },
+      {
+        type: "sequence",
+        caption: "IPv4パケットのTTLが途中で尽きる例",
+        actors: ["送信元", "ルータ", "宛先"],
+        steps: [
+          { from: "送信元", to: "ルータ", label: "TTLが1のパケット" },
+          {
+            from: "ルータ",
+            to: "宛先",
+            label: "転送時にTTLが0になり破棄",
+            blocked: true,
+            tone: "ng",
+          },
+          { from: "ルータ", to: "送信元", label: "ICMP Time Exceeded", dashed: true },
+        ],
+      },
+    ],
   },
   {
     source: at(20),
@@ -690,10 +795,23 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
       },
     ],
     explain:
-      "ネットワークタップは、通信回線の途中に挿入して、流れている通信をそのまま複製して監視装置に取り出すための装置である。光ファイバ用のタップは、光スプリッタで光信号の一部を物理的に分岐させる。通信に影響を与えずに全てのトラフィックを取り出せるので、IDS や解析装置での監視に使われる。",
+      "ネットワークタップは、通信回線の途中に挿入して、流れている通信をそのまま複製して監視装置に取り出すための装置である。光ファイバ用のタップは、光スプリッタで光信号の一部を物理的に分岐させる。監視装置が本来の通信を中継する必要がないので、IDS や解析装置での監視に使われる。",
     points: [
       "スイッチのミラーポートは設定だけで使えるが、負荷が高いと取りこぼしが起きることがある。",
     ],
+    figure: {
+      type: "diagram",
+      caption: "光タップで信号を二つの経路に分ける",
+      nodes: [
+        { id: "n0", label: "光回線\nタップ", col: 0, row: 0.5 },
+        { id: "n1", label: "本来の宛先", col: 1, row: 0 },
+        { id: "n2", label: "監視装置", col: 1, row: 1 },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n0", to: "n2" },
+      ],
+    },
   },
   {
     source: at(21),
@@ -723,6 +841,19 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "例：注文明細が、注文番号で注文表を、商品コードで商品表を参照する（外部キーが 2 つ）。",
     ],
+    figure: {
+      type: "diagram",
+      caption: "注文表から顧客表を参照する例",
+      nodes: [
+        { id: "n0", label: "注文の行\n顧客番号42", col: 0, row: 0 },
+        { id: "n1", label: "外部キーで\n参照", col: 0, row: 1 },
+        { id: "n2", label: "顧客の行\n主キー42", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(22),
@@ -752,6 +883,16 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "GoF＝設計レベルのパターン、POSA の Layers や Broker＝アーキテクチャレベルのパターン。",
     ],
+    figure: {
+      type: "table",
+      caption: "GoFのパターンは設計上のどの課題を扱うか",
+      headers: ["分類", "課題の例", "パターンの例"],
+      rows: [
+        ["生成", "生成する型の決定を委ねる", "Factory Method"],
+        ["構造", "既存の呼出し方法を変換する", "Adapter"],
+        ["振る舞い", "状態の変化を購読者に伝える", "Observer"],
+      ],
+    },
   },
   {
     source: at(23),
@@ -779,6 +920,7 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     explain:
       "テスト駆動開発（TDD）は、実装する機能のテストコードを先に書き、そのテストが失敗することを確かめてから、テストを通す最小限のプログラムコードを書き、最後にリファクタリングで設計を整えるという短いサイクルを繰り返す開発手法である。",
     points: ["Red（失敗するテストを書く）→ Green（通すコードを書く）→ Refactor（整える）。"],
+    figure: TDD,
   },
   {
     source: at(24),
@@ -808,6 +950,15 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "マネジメントシステム規格は共通の用語と構造（附属書 SL）をもつので、定義を覚えると他の規格でも使える。",
     ],
+    figure: {
+      type: "flow",
+      caption: "継続的改善で同じ指標を繰り返し測る例",
+      steps: [
+        { actor: "現状", text: "問合せの平均回答時間を測る" },
+        { actor: "改善", text: "担当の振分け手順を見直す" },
+        { actor: "確認", text: "同じ条件で再測定し、結果を次の改善に生かす" },
+      ],
+    },
   },
   {
     source: at(25),
@@ -837,5 +988,6 @@ export const SC_R06_AKI_AM2: [Question, ...Question[]] = [
     points: [
       "業務処理統制の例：入力データのチェック、エラーデータの修正と再処理、マスタデータの維持管理、システムの利用に関する認証・操作範囲の限定。",
     ],
+    figure: CONTROL,
   },
 ];

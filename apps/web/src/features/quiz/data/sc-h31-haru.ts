@@ -1,5 +1,20 @@
-import type { Question } from "../types";
+import type { Figure, Question } from "../types";
 import { CHOICE_KEYS } from "../types";
+import {
+  CRL,
+  CRYPTREC,
+  CSRF,
+  FK,
+  MASHUP,
+  MINING,
+  OCSP,
+  OP25B,
+  SAML,
+  SIDE,
+  SMURF,
+  SPF,
+  STATE,
+} from "./sc-figures";
 
 /**
  * 平成31年度春期。問題・選択肢・正解は IPA の著作物（MIT 対象外）。
@@ -15,11 +30,13 @@ const question = (
   field: string,
   text: string,
   explain: string,
+  figure: Figure,
 ): Question => ({
   source: { exam: "SC", era: "平成", year: 31, term: "haru", section, no },
   field,
   text,
   explain,
+  figure,
   stem: {
     fullPage: true,
     image: {
@@ -43,7 +60,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     555,
     "基礎理論",
     "整数の循環と論理演算",
-    "255 は 2 進数で下位 8 ビットがすべて 1。加算後に 255 との論理積を取ると、256 のときだけ 0 に戻る。",
+    "255 は 2 進数で下位 8 ビットがすべて 1。加算後に 255 との論理積を取ると、256 のときだけ 0 に戻る。255 に 1 を足すと、唯一の 1 がマスクの外の 9 桁目に移るからである。",
+    {
+      type: "calc",
+      caption: "下位8ビットを残したときの境界",
+      lines: [
+        { expr: "1 0000 0000", note: "255に1を足した結果" },
+        { expr: "0 1111 1111", note: "下位8ビットを残すマスクの255" },
+        { expr: "0 0000 0000", note: "同じ桁の両方が1の場合だけ1を残す" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -53,7 +79,22 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     597,
     "AI",
     "ディープラーニングの特徴",
-    "多層のニューラルネットワークで、入力から段階的に特徴を学習する。",
+    "多層のニューラルネットワークで、入力から段階的に特徴を学習する。例えば画像では、前の層が捉えた輪郭を次の層が組み合わせて、目や耳のような形を識別できるようになる。",
+    {
+      type: "diagram",
+      caption: "画像分類で層ごとに学ぶ特徴の例",
+      nodes: [
+        { id: "n0", label: "画素", col: 0, row: 0 },
+        { id: "n1", label: "輪郭", col: 0, row: 1 },
+        { id: "n2", label: "目や耳の形", col: 0, row: 2 },
+        { id: "n3", label: "猫と判定", col: 0, row: 3, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+        { from: "n2", to: "n3" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -64,6 +105,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "アルゴリズム",
     "シェルソートの繰返し回数",
     "データは 9 個。間隔 H は最初に 3、次に 1、最後に 0 となる。手順（3）を行うのは 3 から 1、1 から 0 の 2 回。",
+    {
+      type: "calc",
+      caption: "間隔を整数で更新するたびに1回と数える",
+      lines: [
+        { expr: "9 ÷ 3 ＝ 3", note: "最初の間隔" },
+        { expr: "3 ÷ 3 ＝ 1", note: "手順（3）の1回目" },
+        { expr: "1 ÷ 3 → 0", note: "整数部分を取り、2回目で終了" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -73,7 +123,20 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     535,
     "コンピュータ構成要素",
     "スーパスカラの仕組み",
-    "依存関係のない複数の命令を、同じクロックで複数の演算器に振り分ける。",
+    "依存関係のない複数の命令を、同じクロックで複数の演算器に振り分ける。先の加算結果を次の乗算で使う場合は、その結果が出るまで待つ必要がある。",
+    {
+      type: "diagram",
+      caption: "同じクロックで別々の演算器へ発行する",
+      nodes: [
+        { id: "n0", label: "命令発行", col: 0, row: 0.5 },
+        { id: "n1", label: "加算器\n命令A", col: 1, row: 0 },
+        { id: "n2", label: "乗算器\n命令B", col: 1, row: 1 },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n0", to: "n2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -83,7 +146,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     535,
     "システム構成要素",
     "検索システムの処理能力",
-    "サーバは毎秒 100 件、ネットワークは 8×10⁷÷（2×10⁵×8）＝50 件。遅い方の毎秒 50 件が上限になる。",
+    "サーバは毎秒 100 件、ネットワークは 8×10⁷÷（2×10⁵×8）＝50 件。遅い方の毎秒 50 件が上限になる。検索を終えても、結果を回線で返せなければ利用者の待ち時間は減らない。",
+    {
+      type: "calc",
+      caption: "検索結果を送る回線の方が先に上限に達する",
+      lines: [
+        { expr: "2×10⁵ × 8 ＝ 1.6×10⁶", note: "1件のビット数" },
+        { expr: "8×10⁷ ÷ 1.6×10⁶ ＝ 50", note: "回線が1秒に運べる件数" },
+        { expr: "min（100, 50）＝ 50", note: "サーバと回線の小さい方を取る" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -93,7 +165,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     415,
     "オペレーティングシステム",
     "デッドロックの防止",
-    "どのタスクも同じ順番で資源を獲得すれば、互いが相手の持つ資源を待つ循環が生じない。",
+    "どのタスクも同じ順番で資源を獲得すれば、互いが相手の持つ資源を待つ循環が生じない。全員が A を先に取るルールなら、A を待つタスクが先に B を押さえることはない。",
+    {
+      type: "table",
+      caption: "待ちが循環するのはどちらか",
+      headers: ["獲得順", "タスク1", "タスク2"],
+      rows: [
+        ["逆順", "Aを保持しB待ち", "Bを保持しA待ち"],
+        ["同じ順", "Aを得てからBへ", "Aを待つ間はBを持たない"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -104,6 +185,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "ハードウェア",
     "論理回路の入出力",
     "左の回路は B と C の論理積が 0 なら E と F も 0。右の回路では A と B が 1 なので両方の出力が 1 になる。",
+    {
+      type: "table",
+      caption: "出力を決める入力の組を先に見る",
+      headers: ["回路", "途中の値", "E と F"],
+      rows: [
+        ["左", "B AND C ＝ 0", "ともに0"],
+        ["右", "A ＝ B ＝ 1", "ともに1"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -114,6 +204,19 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "メディア",
     "レンダリングの役割",
     "形状や光源などの情報から、陰影や反射を計算して表示用の画像を作る。",
+    {
+      type: "diagram",
+      caption: "シーン情報から画面の色を決める",
+      nodes: [
+        { id: "n0", label: "形状・材質\n光源・視点", col: 0, row: 0 },
+        { id: "n1", label: "陰影と反射を\n計算", col: 0, row: 1 },
+        { id: "n2", label: "画像を出力", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -124,6 +227,17 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "データベース",
     "ACIDの一貫性",
     "一貫性とは、取引の前後でデータベースが制約を満たし、整合した状態を保つ性質を指す。",
+    {
+      type: "table",
+      caption: "口座間の振替で見るACID",
+      headers: ["性質", "何を保証するか"],
+      rows: [
+        ["原子性", "引落しと入金を一括で確定または取消し"],
+        ["一貫性", "振替の前後で合計残高などの制約を維持"],
+        ["独立性", "同時実行中の他の取引からの干渉を制御"],
+        ["耐久性", "確定した結果は障害後も残る"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -133,7 +247,18 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     690,
     "ネットワーク",
     "NAPTで変わるヘッダー",
-    "応答を受けたルータは、変換表を使って宛先の IP アドレスとポート番号を内部の端末のものへ戻す。",
+    "外向きの通信ではルータが送信元の IP アドレスとポート番号を変換し、対応を記録する。返信ではその組が宛先になるので、変換表を使って宛先の IP アドレスとポート番号を内部の端末のものへ戻す。",
+    {
+      type: "sequence",
+      caption: "NAPTの変換例。応答では宛先を元へ戻す",
+      actors: ["端末", "ルータ", "外部"],
+      steps: [
+        { from: "端末", to: "ルータ", label: "送信元は内部IPの5000番" },
+        { from: "ルータ", to: "外部", label: "送信元を外部IPの40000番に変換" },
+        { from: "外部", to: "ルータ", label: "宛先は外部IPの40000番", dashed: true },
+        { from: "ルータ", to: "端末", label: "宛先を内部IPの5000番に復元", dashed: true },
+      ],
+    },
   ),
   question(
     "am1",
@@ -144,6 +269,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "ネットワーク",
     "ルータを経由する宛先",
     "フレームは次の中継先 MAC3 宛てに送り、IP データグラムの宛先は最終到達先 IP2 のままにする。",
+    {
+      type: "sequence",
+      caption: "宛先IPは最終端末、宛先MACは次の機器",
+      actors: ["送信端末", "ルータ", "受信端末"],
+      steps: [
+        { from: "送信端末", to: "ルータ", label: "宛先MAC3、宛先IP2" },
+        { from: "ルータ", to: "受信端末", label: "宛先MACを受信端末のものに更新、宛先IP2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -153,7 +287,20 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     656,
     "情報セキュリティ",
     "リスクベース認証",
-    "普段と違う端末や利用場所などからリスクが高いと判定したとき、追加の本人確認を求める。",
+    "普段と違う端末や利用場所などからリスクが高いと判定したとき、追加の本人確認を求める。本人確認の回数を決める手掛かりは、今回のアクセスと普段の利用状況との差である。",
+    {
+      type: "diagram",
+      caption: "リスクに応じて認証の手順を変える例",
+      nodes: [
+        { id: "n0", label: "端末・場所\nを評価", col: 0, row: 0.5 },
+        { id: "n1", label: "普段と同じ\n通常の確認", col: 1, row: 0 },
+        { id: "n2", label: "見慣れない\n追加の確認", col: 1, row: 1 },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n0", to: "n2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -163,7 +310,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     656,
     "情報セキュリティ",
     "ディジタルフォレンジックス",
-    "保存されたデータを調べ、消されたログを復元する作業は、証拠の保全・調査に当たる。",
+    "保存されたデータを調べ、消されたログを復元する作業は、証拠の保全・調査に当たる。原本を直接操作すると、復元作業自体が記録を書き換えてしまうおそれがある。",
+    {
+      type: "flow",
+      caption: "証拠を残しながら削除の経緯を調べる",
+      steps: [
+        { actor: "保全", text: "原本を保存し、調査用の複製を作る" },
+        { actor: "調査", text: "複製を使って削除されたログを復元する" },
+        { actor: "分析", text: "他の機器の記録と時刻を照合する" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -174,6 +330,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "情報セキュリティ",
     "サンドボックス",
     "疑わしいプログラムを隔離された環境で実行し、他の領域への影響を抑える。",
+    {
+      type: "table",
+      caption: "サンドボックスで分ける実行環境",
+      headers: ["場所", "許す操作"],
+      rows: [
+        ["隔離環境", "検査対象を実行し、変更や通信を記録"],
+        ["業務環境", "隔離環境からの書込みや接続を制限"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -184,6 +349,17 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "情報セキュリティ",
     "WAFの役割",
     "WAF は Web アプリケーションへの通信内容を検査し、攻撃と判断したリクエストを遮断する。",
+    {
+      type: "sequence",
+      caption: "WAFがHTTP要求を検査する位置",
+      actors: ["ブラウザ", "WAF", "Webサーバ"],
+      steps: [
+        { from: "ブラウザ", to: "WAF", label: "通常の要求" },
+        { from: "WAF", to: "Webサーバ", label: "検査後に転送" },
+        { from: "ブラウザ", to: "WAF", label: "不審な要求" },
+        { from: "WAF", to: "Webサーバ", label: "危険と判定して遮断", blocked: true, tone: "ng" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -194,6 +370,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "システム構成要素",
     "フェールセーフ",
     "故障時に安全な状態へ移行させる設計を指す。信号を赤の点灯にするのがその例。",
+    {
+      type: "table",
+      caption: "故障後に優先するものを見分ける",
+      headers: ["設計", "故障したときの例"],
+      rows: [
+        ["フェールセーフ", "信号を赤にして危険を防ぐ"],
+        ["フェールソフト", "一部の機能を止めて運転を続ける"],
+        ["フォールトトレランス", "予備機に切り替えて機能を維持する"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -203,7 +389,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     962,
     "開発技術",
     "バーンダウンチャート",
-    "横軸を時間、縦軸を残作業量とし、予定と実績の差を確認する。完了時の残作業は 0 になる。",
+    "横軸を時間、縦軸を残作業量とし、予定と実績の差を確認する。完了時の残作業は 0 になる。同じ日の実績が予定の線より上なら、予定より多く作業が残っている。",
+    {
+      type: "sketch",
+      caption: "残量と進み具合は異なるグラフで読む",
+      items: [
+        { name: "バーンダウンチャート", note: "時間とともに残作業量が0へ近づく" },
+        { name: "信頼度成長曲線", note: "累積の検出障害数が次第に頭打ちになる" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -213,7 +407,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     734,
     "プロジェクトマネジメント",
     "EVMと完成時総コスト",
-    "コスト効率は EV÷AC＝40÷60。効率が続くと、EAC は BAC÷（40÷60）＝150 万円。",
+    "コスト効率は EV÷AC＝40÷60。効率が続くと、予算 1 万円分の作業に実際には 1.5 万円かかる。したがって EAC は BAC÷（40÷60）＝150 万円。",
+    {
+      type: "calc",
+      caption: "60万円で40万円分進んだ実績を全体へ延ばす",
+      lines: [
+        { expr: "CPI ＝ 40 ÷ 60 ＝ 2/3", note: "実コスト1に対する出来高" },
+        { expr: "EAC ＝ 100 ÷（2/3）", note: "総予算をコスト効率で割る" },
+        { expr: "100 × 1.5 ＝ 150万円", note: "効率が1未満なので予算を上回る" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -224,6 +427,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "プロジェクトマネジメント",
     "アローダイアグラムの余裕",
     "作業 E は最早で 10 日経過時に始められ、H の開始まで 40 日ある。自身の 10 日を引くと総余裕は 30 日。",
+    {
+      type: "calc",
+      caption: "後続作業Hに間に合う最も遅い開始日を求める",
+      lines: [
+        { expr: "10 ＋ 40 ＝ 50日目", note: "作業Hの開始時点" },
+        { expr: "50 − 10 ＝ 40日目", note: "Eに必要な10日を逆算" },
+        { expr: "40 − 10 ＝ 30日", note: "最遅開始と最早開始の差" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -234,6 +446,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "サービスマネジメント",
     "問題管理の目的",
     "問題管理では根本原因を調べ、恒久対策を策定する。サービスの早期復旧はインシデント管理の目的。",
+    {
+      type: "table",
+      caption: "サービス停止時の二つの管理活動",
+      headers: ["管理", "目的", "対応例"],
+      rows: [
+        ["インシデント管理", "早期復旧", "代替機へ切替え"],
+        ["問題管理", "再発の防止", "障害原因を特定し修正"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -244,6 +465,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "サービスマネジメント",
     "バックアップ用テープの最少本数",
     "6 か月前の月途中に戻すため、その月の月初から当月までの 7 か月分が必要。フルと差分を分けて 7×2＝14 本。",
+    {
+      type: "calc",
+      caption: "最も古い復元対象の月を含めて数える",
+      lines: [
+        { expr: "6 ＋ 1 ＝ 7か月", note: "当月とさかのぼる6か月分" },
+        { expr: "1 ＋ 1 ＝ 2本", note: "月ごとにフルと差分を別に保管" },
+        { expr: "7 × 2 ＝ 14本", note: "最少本数" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -254,6 +484,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "システム監査",
     "物理的セキュリティの監査",
     "共通の暗証番号では入室者を個人単位で識別できず、特定の利用者だけの権限を取り消すことも難しい。",
+    {
+      type: "table",
+      caption: "退職者が1人出たときの違い",
+      headers: ["認証方法", "個人の識別", "利用停止"],
+      rows: [
+        ["共通暗証番号", "誰が入ったか不明", "全員分の番号を変更"],
+        ["個人別カード", "カードの名義を確認可能", "該当カードだけ無効化"],
+      ],
+    },
   ),
   question(
     "am1",
@@ -264,6 +503,19 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "プロジェクトマネジメント",
     "プログラムマネジメント",
     "関連するプロジェクトを連携させ、相互作用を通じて組織全体の目標達成につなげる。",
+    {
+      type: "diagram",
+      caption: "複数の成果を合わせて初めて得られる効果の例",
+      nodes: [
+        { id: "n0", label: "受注システム\n刷新", col: 0, row: 0 },
+        { id: "n1", label: "物流拠点\n再編", col: 0, row: 1 },
+        { id: "n2", label: "納期短縮", col: 1, row: 0.5, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n2" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -274,6 +526,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "システム戦略",
     "顧客向けマーケティング",
     "CRM は顧客との関係を管理し、販売やマーケティングなどに顧客情報を活用する。",
+    {
+      type: "flow",
+      caption: "CRMで購入履歴を次の提案に生かす例",
+      steps: [
+        { actor: "記録", text: "顧客ごとに購入履歴と問合せをまとめる" },
+        { actor: "分析", text: "買替え時期が近い顧客を抽出する" },
+        { actor: "活用", text: "対象者に合わせて案内を送り、反応を記録する" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -284,6 +545,14 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "システム企画",
     "要件定義で用いる図",
     "ユースケース図ではシステムの外部にいる利用者などと、システムが提供する機能との関係を示す。",
+    {
+      type: "sketch",
+      caption: "利用者の目的と、処理の順序を描き分ける",
+      items: [
+        { name: "ユースケース図", note: "利用者がどの機能を使うか" },
+        { name: "シーケンス図", note: "機能を実現するためのやり取りの順序" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -294,6 +563,19 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "経営戦略",
     "コアコンピタンス",
     "競合他社がまねしにくい、自社の競争力の源泉となる能力を指す。ここでは生産効率の高い仕組みが該当する。",
+    {
+      type: "diagram",
+      caption: "競争優位を生む能力と結果の関係",
+      nodes: [
+        { id: "n0", label: "模倣しにくい\n生産技術", col: 0, row: 0 },
+        { id: "n1", label: "高い生産効率", col: 0, row: 1 },
+        { id: "n2", label: "低コストで\n安定供給", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -304,6 +586,19 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "経営戦略",
     "オープンイノベーション",
     "組織の境界を越えて知識や技術を活用する。社外のアイディアを開発に生かす例が当てはまる。",
+    {
+      type: "diagram",
+      caption: "社内にない知識を組み合わせる例",
+      nodes: [
+        { id: "n0", label: "大学の研究", col: 0, row: 0 },
+        { id: "n1", label: "自社の製造技術", col: 0, row: 1 },
+        { id: "n2", label: "共同で製品化", col: 1, row: 0.5, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n2" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -314,6 +609,15 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "経営戦略",
     "デジタルツイン",
     "センサーから集めたデータで現実の対象を仮想空間に再現し、実環境では難しい条件での試行に活用する。",
+    {
+      type: "flow",
+      caption: "デジタルツインで設備の変更を試す",
+      steps: [
+        { actor: "現場", text: "センサーが稼働状況を測る" },
+        { actor: "仮想空間", text: "測定値を反映し、設定を変えて結果を予測する" },
+        { actor: "現場", text: "効果を比較して実機に適用する設定を選ぶ" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -324,6 +628,14 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "企業活動",
     "故障件数の分析",
     "パレート図は件数を多い順に棒で並べて累積比率を重ねるため、優先して対処する要因を見つけやすい。",
+    {
+      type: "sketch",
+      caption: "件数の偏りと原因の整理を使い分ける",
+      items: [
+        { name: "パレート図", note: "件数順の棒と累積比率で優先順位を決める" },
+        { name: "特性要因図", note: "一つの結果に関係する原因の候補を整理する" },
+      ],
+    },
   ),
   question(
     "am1",
@@ -334,6 +646,16 @@ export const SC_H31_HARU_AM1: [Question, ...Question[]] = [
     "法務",
     "要配慮個人情報",
     "この設問では、不当な差別や不利益につながり得る病歴や犯罪の経歴が該当する。",
+    {
+      type: "table",
+      caption: "設問の情報が示す内容に注目する",
+      headers: ["情報の例", "読み取れる内容"],
+      rows: [
+        ["病歴", "どのような病気にかかったか"],
+        ["犯罪の経歴", "有罪判決が確定した事実"],
+        ["氏名だけ", "個人の識別はできても上記の事実は示さない"],
+      ],
+    },
   ),
 ];
 
@@ -346,7 +668,8 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     355,
     "情報セキュリティ",
     "証明書失効リストの記載内容",
-    "発行者が有効期限前に失効させた証明書を、シリアル番号で識別する。",
+    "発行者が有効期限前に失効させた証明書を、シリアル番号で識別する。同じ番号を別の発行者が使う可能性があるので、発行者も確認する。",
+    CRL,
   ),
   question(
     "am2",
@@ -356,7 +679,8 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     416,
     "情報セキュリティ",
     "OCSPの目的",
-    "OCSP は個別の証明書の失効状態をオンラインで問い合わせる仕組み。",
+    "OCSP は個別の証明書の失効状態をオンラインで問い合わせる仕組み。CRL では検証者が失効一覧を取得して対象の番号を探す。OCSP では対象を指定し、その証明書の状態を回答として受け取る。",
+    OCSP,
   ),
   question(
     "am2",
@@ -367,6 +691,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "オンラインサービス間の認証連携",
     "SAML は組織やサービスの間で認証情報、属性や認可に関する情報を交換する標準規格。",
+    SAML,
   ),
   question(
     "am2",
@@ -377,6 +702,16 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "ハッシュ関数の衝突発見困難性",
     "異なる入力で同じハッシュ値となる一組を見つける難しさを指す。特定の値に対応する入力を探す性質は原像計算困難性。",
+    {
+      type: "table",
+      caption: "問題文で最初から与えられるものを区別する",
+      headers: ["性質", "与えられるもの"],
+      rows: [
+        ["原像計算困難性", "特定のハッシュ値"],
+        ["第二原像計算困難性", "一つの入力とそのハッシュ値"],
+        ["衝突発見困難性", "入力の組は指定されない"],
+      ],
+    },
   ),
   question(
     "am2",
@@ -387,6 +722,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "クリプトジャッキング",
     "利用者の同意を得ずに計算資源を暗号資産の採掘に使う行為を指す。",
+    MINING,
   ),
   question(
     "am2",
@@ -397,6 +733,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "DoS攻撃の分類",
     "Smurf は ICMP の応答が対象に集中するタイプのサービス妨害。TCP の接続要求を使うものとは区別する。",
+    SMURF,
   ),
   question(
     "am2",
@@ -407,6 +744,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "サイドチャネル攻撃の分類",
     "暗号処理に付随する消費電力や処理時間など、機器から漏れる物理的な情報が論点。",
+    SIDE,
   ),
   question(
     "am2",
@@ -416,7 +754,20 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     1081,
     "情報セキュリティ",
     "トランザクション署名の確認範囲",
-    "口座番号と金額を基に双方で生成した MAC を比べることで、その二つの値の改ざんを検知できる。",
+    "口座番号と金額を基に双方で生成した MAC を比べることで、その二つの値の改ざんを検知できる。計算に含めていない項目が変更されても、この照合だけでは検知できない。",
+    {
+      type: "diagram",
+      caption: "取引のどの項目が署名の対象か",
+      nodes: [
+        { id: "n0", label: "振込先の\n口座番号", col: 0, row: 0 },
+        { id: "n1", label: "振込金額", col: 0, row: 1 },
+        { id: "n2", label: "両方を含む\n認証用データ", col: 1, row: 0.5, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n2" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   ),
   question(
     "am2",
@@ -427,6 +778,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "CRYPTREC暗号リストの区分",
     "設問の時点で、安全性と実装性能が確認され、今後の推奨候補となるものが推奨候補暗号リストに該当する。",
+    CRYPTREC,
   ),
   question(
     "am2",
@@ -437,6 +789,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "CSRF対策の有効性",
     "特殊文字のエスケープは主に XSS を防ぐ処理。利用者の意図したリクエストかどうかの確認には使えない。",
+    CSRF,
   ),
   question(
     "am2",
@@ -447,6 +800,16 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "DNSキャッシュの保護",
     "問合せごとに識別子をランダムに変えると、偽の応答が正しい問合せと一致する確率を下げられる。",
+    {
+      type: "sequence",
+      caption: "DNSの応答を未解決の問合せと照合する",
+      actors: ["キャッシュDNS", "権威DNS"],
+      steps: [
+        { from: "キャッシュDNS", to: "権威DNS", label: "識別子を選んで問合せ" },
+        { from: "権威DNS", to: "キャッシュDNS", label: "識別子を含めて応答", dashed: true },
+        { over: ["キャッシュDNS"], note: "識別子や通信相手などが一致するか確認" },
+      ],
+    },
   ),
   question(
     "am2",
@@ -457,6 +820,21 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "ネットワーク",
     "VLANによるネットワークの分割",
     "VLAN ごとにブロードキャストの届く範囲が分かれ、別のセグメントへ情報が広がるリスクを抑えられる。",
+    {
+      type: "diagram",
+      caption: "同じスイッチでもブロードキャストはVLAN内に限られる",
+      nodes: [
+        { id: "source", label: "送信元", col: 0, row: 0 },
+        { id: "peer", label: "届く", col: 1, row: 0, tone: "ok" },
+        { id: "other", label: "届かない", col: 0.5, row: 1.5, tone: "muted" },
+      ],
+      edges: [{ from: "source", to: "peer", tone: "ok" }],
+      groups: [
+        { label: "VLAN 10", col: 0, row: 0, w: 2, h: 1 },
+        { label: "VLAN 20", col: 0, row: 1.5, w: 2, h: 1 },
+      ],
+      cell: { h: 108 },
+    },
   ),
   question(
     "am2",
@@ -467,6 +845,17 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "無線LANの認証と暗号化",
     "WPA2-Enterprise では IEEE 802.1X の認証を用い、通信ごとの暗号鍵を動的に扱う。",
+    {
+      type: "sequence",
+      caption: "組織向け無線LANで接続を許可するまで",
+      actors: ["端末", "無線AP", "認証サーバ"],
+      steps: [
+        { from: "端末", to: "無線AP", label: "接続を要求" },
+        { from: "無線AP", to: "認証サーバ", label: "認証情報を中継" },
+        { from: "認証サーバ", to: "無線AP", label: "認証結果", dashed: true },
+        { from: "無線AP", to: "端末", label: "成功後に通信鍵を確立", dashed: true },
+      ],
+    },
   ),
   question(
     "am2",
@@ -476,7 +865,8 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     598,
     "情報セキュリティ",
     "OP25Bの目的",
-    "ISP の管理下から外部へ直接送られる迷惑メールを抑える対策。送信方向に注目する。",
+    "ISP の管理下から外部へ直接送られる迷惑メールを抑える対策。利用者の端末から外部のメールサーバへ直接送る経路を制限し、正規の投稿サーバを経由させる。",
+    OP25B,
   ),
   question(
     "am2",
@@ -487,6 +877,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "SPF導入時の設定",
     "送信元ドメインの管理者が、メールの送信を許可するサーバの情報を DNS に公開する。",
+    SPF,
   ),
   question(
     "am2",
@@ -497,6 +888,22 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "情報セキュリティ",
     "仮想デスクトップの通信制限",
     "ファイルの転送経路を作らず、端末と仮想デスクトップの間では画面転送だけを許可する。",
+    {
+      type: "sequence",
+      caption: "仮想環境にファイルを残すための通信制御",
+      actors: ["手元の端末", "仮想デスクトップ"],
+      steps: [
+        { from: "手元の端末", to: "仮想デスクトップ", label: "キー入力やマウス操作" },
+        { from: "仮想デスクトップ", to: "手元の端末", label: "画面の更新", dashed: true },
+        {
+          from: "仮想デスクトップ",
+          to: "手元の端末",
+          label: "ファイルの持出しは禁止",
+          blocked: true,
+          tone: "ng",
+        },
+      ],
+    },
   ),
   question(
     "am2",
@@ -506,7 +913,8 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     900,
     "情報セキュリティ",
     "ステートフルインスペクション",
-    "通信セッションの状態を記録し、その状態に合ったパケットかどうかを判定する。",
+    "通信セッションの状態を記録し、その状態に合ったパケットかどうかを判定する。外から来た通信でも、内側から開始した接続への返信と、外から新しく始まった接続とを区別できる。",
+    STATE,
   ),
   question(
     "am2",
@@ -516,7 +924,20 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     596,
     "ネットワーク",
     "無線LANの隠れ端末問題",
-    "互いの電波が届かない端末が同じアクセスポイントに同時送信すると、フレームが衝突し得る。",
+    "互いの電波が届かない端末が同じアクセスポイントに同時送信すると、フレームが衝突し得る。各端末からは通信路が空いているように見えても、アクセスポイントには両方の電波が届くためである。",
+    {
+      type: "diagram",
+      caption: "互いの送信を検知できない2台が同時に送る",
+      nodes: [
+        { id: "n0", label: "端末A", col: 0, row: 0 },
+        { id: "n1", label: "端末B", col: 0, row: 1 },
+        { id: "n2", label: "同じAPで\n衝突", col: 1, row: 0.5, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n2" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   ),
   question(
     "am2",
@@ -527,6 +948,13 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "ネットワーク",
     "LAN上の接続プロトコル",
     "PPPoE はイーサネット上で PPP の接続を実現する。",
+    {
+      type: "array",
+      caption: "イーサネットの中にPPPを収める順序",
+      cellWidth: 7,
+      headers: ["外側", "接続の識別", "内側"],
+      rows: [{ label: "カプセル化", cells: ["Ethernet", "PPPoE", "PPP"], marked: [2] }],
+    },
   ),
   question(
     "am2",
@@ -536,7 +964,22 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     419,
     "ネットワーク",
     "SNMPの自発的な通知",
-    "トラップはエージェントからマネージャへの自発的な通知。SNMPv3 でも SNMPv2-Trap-PDU を使用する。",
+    "トラップはエージェントからマネージャへの自発的な通知。マネージャからの定期的な問合せを待たずに、障害の発生を知らせることができる。SNMPv3 でも SNMPv2-Trap-PDU を使用する。",
+    {
+      type: "sequence",
+      caption: "ポーリングとトラップは開始する側が逆",
+      actors: ["管理側", "エージェント"],
+      steps: [
+        { from: "管理側", to: "エージェント", label: "定期的に状態を照会" },
+        { from: "エージェント", to: "管理側", label: "要求への応答", dashed: true },
+        {
+          from: "エージェント",
+          to: "管理側",
+          label: "障害発生時に自発的にトラップを通知",
+          dashed: true,
+        },
+      ],
+    },
   ),
   question(
     "am2",
@@ -547,6 +990,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "データベース",
     "参照制約と表の更新",
     "在庫に行を追加する際、参照先の製品番号が製品表に存在しなければ参照制約に違反する。",
+    FK,
   ),
   question(
     "am2",
@@ -557,6 +1001,15 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "開発技術",
     "異常な入力を用いたテスト",
     "ファジングでは多様な入力に対する応答や挙動を観察する。負荷に対する処理性能を測るロードテストとは目的が異なる。",
+    {
+      type: "table",
+      caption: "入力の性質と観測対象を対応させる",
+      headers: ["テスト", "与えるもの", "観測するもの"],
+      rows: [
+        ["ファジング", "多様な形式や境界外の入力", "異常終了などの有無"],
+        ["ロードテスト", "想定した量の同時要求", "応答時間や処理件数"],
+      ],
+    },
   ),
   question(
     "am2",
@@ -567,6 +1020,7 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "開発技術",
     "マッシュアップ",
     "公開された複数のサービスを組み合わせて、別のサービスを提供する手法を指す。",
+    MASHUP,
   ),
   question(
     "am2",
@@ -577,6 +1031,15 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "サービスマネジメント",
     "バックアップの取得間隔と復旧時間",
     "ログの発生頻度が一定なら、フルバックアップの間隔を 2 倍にすると、復旧に必要なログの平均量も約 2 倍になる。",
+    {
+      type: "calc",
+      caption: "障害時点が保存間隔内で一様に分布する場合の復旧量",
+      lines: [
+        { expr: "間隔 T → 平均 T/2", note: "直前の保存からの平均経過時間" },
+        { expr: "間隔 2T → 平均 T", note: "保存間隔を2倍にした場合" },
+        { expr: "T ÷（T/2）＝ 2", note: "単位時間当たりのログ量が同じなら平均量も2倍" },
+      ],
+    },
   ),
   question(
     "am2",
@@ -587,5 +1050,14 @@ export const SC_H31_HARU_AM2: [Question, ...Question[]] = [
     "システム監査",
     "監査調書の作成者と内容",
     "監査人が実施した手続や入手した証拠、判断の過程を記録し、監査結果の裏付けにする。",
+    {
+      type: "flow",
+      caption: "監査調書から結論をたどれるようにする",
+      steps: [
+        { actor: "実施手続", text: "監査人が何をどのように確かめたかを書く" },
+        { actor: "証拠", text: "確認した記録や資料を対応付ける" },
+        { actor: "判断", text: "その証拠から結論に至る理由を残す" },
+      ],
+    },
   ),
 ];

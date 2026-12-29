@@ -1,4 +1,18 @@
 import type { Question, Source } from "../types";
+import {
+  BROADCAST,
+  CPS,
+  CSF,
+  DNSPROTECT,
+  EVIDENCE,
+  ISMAP,
+  MINING,
+  MIRAI,
+  OAUTH,
+  OP25B,
+  STP,
+  TIMING,
+} from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和7年度 春期 午前Ⅱ（問1〜問25）。
@@ -154,6 +168,16 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "「SHA-512/t」は SHA-512 の出力を t ビットに切り詰めたもの。SHA-512/224 もある。",
       "初期値が違うので、SHA-512 の出力の先頭 256 ビットとは一致しない。",
     ],
+    figure: {
+      type: "table",
+      caption: "SHA-512/256の名前にある二つの数字",
+      headers: ["方式", "処理単位", "出力長"],
+      rows: [
+        ["SHA-256", "32ビット", "256ビット"],
+        ["SHA-512", "64ビット", "512ビット"],
+        ["SHA-512/256", "64ビット", "256ビット"],
+      ],
+    },
   },
   {
     source: at(4),
@@ -184,6 +208,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "根本的な対策は DNSSEC による応答の署名検証。",
       "キャッシュサーバを外部に開放しない（オープンリゾルバにしない）ことも対策になる。",
     ],
+    figure: DNSPROTECT,
   },
   {
     source: at(5),
@@ -211,6 +236,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "クリプトジャッキングは、他人の PC やサーバに不正にマイニング用のプログラムを仕込んだり、Web ページに埋め込んだスクリプトを閲覧者のブラウザで動かしたりして、他人の計算資源で暗号資産のマイニングを行う攻撃である。被害者には CPU 使用率の上昇や電力消費の増加として現れる。",
     points: ["CPU 使用率が理由なく高止まりしていることが発見の手掛かりになる。"],
+    figure: MINING,
   },
   {
     source: at(6),
@@ -241,6 +267,17 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "デジタル証明書＝申請者の公開鍵＋所有者情報に、認証局が自身の秘密鍵で署名したもの（X.509 形式）。",
       "署名は秘密鍵で作り、公開鍵で検証する。",
     ],
+    figure: {
+      type: "sequence",
+      caption: "TLS 1.3でサーバの身元を確かめる例",
+      actors: ["ブラウザ", "サーバ"],
+      steps: [
+        { from: "ブラウザ", to: "サーバ", label: "接続を開始" },
+        { from: "サーバ", to: "ブラウザ", label: "証明書と署名などを送信", dashed: true },
+        { over: ["ブラウザ"], note: "信頼の連鎖・接続先名・期限を確認" },
+        { over: ["ブラウザ"], note: "証明書の公開鍵で署名を検証" },
+      ],
+    },
   },
   {
     source: at(7),
@@ -271,6 +308,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "IoT 機器の対策：初期パスワードの変更、不要な Telnet などのサービスの停止、ファームウェアの更新。",
       "ソースコードが公開されたため、多くの亜種が作られている。",
     ],
+    figure: MIRAI,
   },
   {
     source: at(8),
@@ -300,6 +338,15 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "外向きの通信も、宛先や利用できるプロトコルを制限し、プロキシ経由に限定するなどの出口対策が必要。",
     ],
+    figure: {
+      type: "table",
+      caption: "接続を開始した方向をログで見分ける",
+      headers: ["観点", "通常の公開サービス", "コネクトバックの疑い"],
+      rows: [
+        ["開始した側", "外部の利用者", "内部の端末"],
+        ["調査する記録", "公開サービスの受信ログ", "外向きの通信先と端末の実行記録"],
+      ],
+    },
   },
   {
     source: at(9),
@@ -327,6 +374,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "CPS（認証局運用規程）は、認証局が証明書の発行・失効・鍵の管理などの認証業務をどのような手続と体制で行うかを詳細に定めた文書である。証明書の利用目的や適用範囲などの方針を定めた CP（Certificate Policy、証明書ポリシー）を、具体的にどう実施するかを記述したものにあたる。",
     points: ["CP＝何を守るかの方針、CPS＝それをどう実施するかの運用規程。"],
+    figure: CPS,
   },
   {
     source: at(10),
@@ -394,6 +442,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "ISMAP（Information system Security Management and Assessment Program）は、政府が求めるセキュリティ要求を満たすクラウドサービスを、監査機関による評価を経てあらかじめ登録しておく制度である。政府機関は原則として ISMAP クラウドサービスリストに登録されたサービスから調達することで、調達ごとに安全性を確認する手間を省きつつ、一定のセキュリティ水準を確保できる。",
     points: ["リスクの小さい業務向けに、簡易な評価で登録する ISMAP-LIU もある。"],
+    figure: ISMAP,
   },
   {
     source: at(12),
@@ -414,6 +463,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "GOVERN には、組織の状況の把握、リスク管理戦略、役割と責任、方針、サプライチェーンのリスク管理などが含まれる。",
     ],
+    figure: CSF,
   },
   {
     source: at(13),
@@ -441,6 +491,15 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "IoC（侵害の痕跡）は、システムが攻撃を受けた、あるいはマルウェアに感染したことを示す具体的な証拠である。C&C サーバの IP アドレスやドメイン名との通信履歴、マルウェアのファイルのハッシュ値、不審なレジストリキーなどが該当する。組織間で IoC を共有すると、同じ攻撃の検知に役立つ。",
     points: ["IoC の共有には STIX（記述形式）と TAXII（交換プロトコル）が使われる。"],
+    figure: {
+      type: "flow",
+      caption: "IoCを組織内の調査に使う例",
+      steps: [
+        { actor: "受領", text: "既知の不審な通信先やファイルのハッシュ値を確認" },
+        { actor: "照合", text: "端末の記録や過去の通信ログから一致を探す" },
+        { actor: "判断", text: "時刻や関連する事象を調べ、実際の影響を確認" },
+      ],
+    },
   },
   {
     source: at(14),
@@ -471,6 +530,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "サイドチャネル攻撃は、処理時間・消費電力・電磁波などの物理的な情報から秘密を読み取る。",
       "耐タンパ性：内部の情報を外部から不正に読み取られたり改ざんされたりしにくい性質。",
     ],
+    figure: TIMING,
   },
   {
     source: at(15),
@@ -500,6 +560,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "揮発性の順序：レジスタ・キャッシュ → ルーティングテーブル・ARP キャッシュ・プロセス・メモリ → 一時ファイル → ディスク → リモートのログ → 物理構成。",
     ],
+    figure: EVIDENCE,
   },
   {
     source: at(16),
@@ -530,6 +591,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "OAuth 2.0＝認可（何をしてよいか）、OpenID Connect＝OAuth 2.0 の上に認証（誰か）を載せたもの。",
       "利用者のパスワードをクライアントに渡さずに済むのが利点。",
     ],
+    figure: OAUTH,
   },
   {
     source: at(17),
@@ -559,6 +621,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "OP25B の導入に合わせて、メール送信にはサブミッションポート（587）と SMTP-AUTH を使う。",
     ],
+    figure: OP25B,
   },
   {
     source: at(18, "選択肢の表を1行ずつの記述に変更"),
@@ -588,16 +651,19 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "リピータ：どちらも伝える。ブリッジ・スイッチ：コリジョンは分割、ブロードキャストは中継。ルータ：どちらも分割。",
     ],
-    figure: {
-      type: "table",
-      caption: "接続装置ごとの、コリジョンとブロードキャストの扱い",
-      headers: ["装置", "階層", "コリジョン", "ブロードキャスト"],
-      rows: [
-        ["リピータ（ハブ）", "物理層", "伝搬する", "中継する"],
-        ["ブリッジ（スイッチ）", "データリンク層", "伝搬しない", "中継する"],
-        ["ルータ", "ネットワーク層", "伝搬しない", "中継しない"],
-      ],
-    },
+    figure: [
+      {
+        type: "table",
+        caption: "接続装置ごとの、コリジョンとブロードキャストの扱い",
+        headers: ["装置", "階層", "コリジョン", "ブロードキャスト"],
+        rows: [
+          ["リピータ（ハブ）", "物理層", "伝搬する", "中継する"],
+          ["ブリッジ（スイッチ）", "データリンク層", "伝搬しない", "中継する"],
+          ["ルータ", "ネットワーク層", "伝搬しない", "中継しない"],
+        ],
+      },
+      BROADCAST,
+    ],
   },
   {
     source: at(19),
@@ -628,6 +694,7 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
       "ループがあるとブロードキャストフレームが回り続ける（ブロードキャストストーム）ため、STP で防ぐ。",
       "収束を速めた RSTP（IEEE 802.1w）もある。",
     ],
+    figure: STP,
   },
   {
     source: at(20, "選択肢の表を1行ずつの記述に変更"),
@@ -657,6 +724,15 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "GET のクエリ文字列は、ブラウザの履歴や Web サーバのアクセスログ、Referer に残りやすい。パスワードなどの送信には POST を使う。",
     ],
+    figure: {
+      type: "table",
+      caption: "通常のフォーム送信で入力した値が入る場所",
+      headers: ["方式", "HTTP/1.1のリクエスト行", "本文"],
+      rows: [
+        ["GET", "検索条件がURLのクエリに入る", "フォームの値は入らない"],
+        ["POST", "送信先を示す", "空行の後にフォームの値が入る"],
+      ],
+    },
   },
   {
     source: at(21, "SQL文を問題文の箇条書きに移し、選択肢の表を1行ずつの記述に変更"),
@@ -731,6 +807,19 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "静的解析（SAST）はプログラムを実行せずにソースコードを調べる。実行して調べる動的解析（DAST）と対になる。",
     ],
+    figure: {
+      type: "diagram",
+      caption: "静的解析はプログラムを実行せずコード自体を調べる",
+      nodes: [
+        { id: "n0", label: "ソースコード", col: 0, row: 0 },
+        { id: "n1", label: "SonarQube\n規則と照合", col: 0, row: 1 },
+        { id: "n2", label: "問題箇所と\n理由を表示", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(23),
@@ -749,6 +838,16 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "KPT は振り返りの手法で、うまくいったので今後も続けること（Keep）、問題があったこと（Problem）、次に試すこと（Try）の3つの視点で意見を出し合う。スクラムでは、スプリントの最後のスプリントレトロスペクティブで、プロセスやチームの改善のために使われることが多い。",
     points: ["Problem を基に Try を考え、うまくいった Try は次の Keep になる。"],
+    figure: {
+      type: "table",
+      caption: "KPTでふりかえりを次回の行動につなげる例",
+      headers: ["区分", "チームで挙がった内容"],
+      rows: [
+        ["Keep", "変更を小さく分ける習慣は続ける"],
+        ["Problem", "レビューが終盤に集中した"],
+        ["Try", "次回は毎日レビュー時間を確保する"],
+      ],
+    },
   },
   {
     source: at(24),
@@ -816,5 +915,15 @@ export const SC_R07_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "実施基準では、IT の統制目標として、有効性及び効率性、準拠性、信頼性、可用性、機密性を挙げている。このうち信頼性は、情報が組織の意思・意図に沿って承認され、漏れなく正確に記録・処理されることであり、その例として「記録した取引に漏れ、重複がないこと」が示されている。",
     points: ["財務報告の信頼性を支えるのは、記録の網羅性（漏れがない）・正確性・正当性。"],
+    figure: {
+      type: "table",
+      caption: "取引記録に求める性質を言い換える",
+      headers: ["統制目標", "確認すること"],
+      rows: [
+        ["信頼性", "取引が漏れや重複なく正確に記録されたか"],
+        ["可用性", "必要なときに記録を使えるか"],
+        ["機密性", "許可された人だけが記録を読めるか"],
+      ],
+    },
   },
 ];

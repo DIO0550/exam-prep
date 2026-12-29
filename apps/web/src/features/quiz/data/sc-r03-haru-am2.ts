@@ -1,4 +1,5 @@
 import type { Question, Source } from "../types";
+import { CAA, CASB, CVE, HSTS, OCSP, OP25B, OWE, SIDE, SMURF, SQL, STATE, TDD } from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和3年度 春期 午前Ⅱ（問1〜問25）。
@@ -92,6 +93,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "OCSP（Online Certificate Status Protocol）は、デジタル証明書が失効していないかを、OCSP レスポンダにリアルタイムで問い合わせるためのプロトコルである。CRL 全体をダウンロードしなくても、確認したい証明書の状態（有効、失効、不明）だけを得られる。",
+    figure: OCSP,
   },
   {
     source: at(3),
@@ -163,6 +165,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "Smurf 攻撃は、送信元 IP アドレスを攻撃対象に偽装した ICMP エコー要求（ping）を、あるネットワークのブロードキャストアドレス宛てに送る攻撃である。そのネットワーク内の多数のホストが一斉に攻撃対象へエコー応答を返すため、攻撃対象の回線や処理能力が圧迫される。",
     points: ["対策：ルータでダイレクトブロードキャストを転送しない設定にする。"],
+    figure: SMURF,
   },
   {
     source: at(5),
@@ -189,6 +192,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "サイドチャネル攻撃は、暗号装置の消費電力、処理時間、電磁波、音などの物理的な情報を観測し、そこから暗号鍵などの秘密情報を推定する攻撃である。消費電力を測る電力解析攻撃、処理時間を測るタイミング攻撃、電磁波を観測するテンペスト攻撃などがある。",
+    figure: SIDE,
   },
   {
     source: at(6),
@@ -215,6 +219,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "ステートフルパケットインスペクションは、通過させた通信のセッション情報（送信元・宛先の IP アドレスとポート番号、TCP の状態など）を記憶しておき、受け付けたパケットがそのセッションの状態に合っているかを見て通過させるかを決める方式である。戻りの通信のために外部からの広いポート範囲を開けておく必要がなく、静的なパケットフィルタリングより安全に制御できる。",
+    figure: STATE,
   },
   {
     source: at(7),
@@ -241,6 +246,16 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "AES（Advanced Encryption Standard）は、NIST が FIPS 197 として定めた共通鍵ブロック暗号である。ブロック長は 128 ビット固定で、鍵長は 128 ビット、192 ビット、256 ビットの 3 種類から選ぶ。鍵長によってラウンド数が 10、12、14 と変わる。",
+    figure: {
+      type: "table",
+      caption: "AESで変わる長さと固定の長さ",
+      headers: ["方式", "鍵長", "ブロック長"],
+      rows: [
+        ["AES-128", "128ビット", "128ビット"],
+        ["AES-192", "192ビット", "128ビット"],
+        ["AES-256", "256ビット", "128ビット"],
+      ],
+    },
   },
   {
     source: at(8),
@@ -270,6 +285,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "SCAP の構成要素：CVE（脆弱性）、CVSS（深刻度）、CPE（製品）、CCE（設定項目）、XCCDF、OVAL など。",
     ],
+    figure: CVE,
   },
   {
     source: at(9),
@@ -296,6 +312,17 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "J-CSIP（Initiative for Cyber Security Information sharing Partnership of Japan）は、IPA が情報ハブとなり、重要インフラや製造業などの参加組織の間で、標的型サイバー攻撃などの情報を共有する取組である。ある組織が受けた攻撃メールなどの情報を、発信元が特定されない形に加工して他の参加組織に共有し、同種の攻撃への対策に役立てる。",
+    figure: {
+      type: "sequence",
+      caption: "J-CSIPで参加組織同士の防御に生かす流れ",
+      actors: ["参加組織A", "IPA", "参加組織B"],
+      steps: [
+        { from: "参加組織A", to: "IPA", label: "観測した事象を提供" },
+        { over: ["IPA"], note: "提供元を特定できないように加工" },
+        { from: "IPA", to: "参加組織B", label: "分析結果を共有" },
+        { over: ["参加組織B"], note: "自組織の記録と照合" },
+      ],
+    },
   },
   {
     source: at(10),
@@ -323,6 +350,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     explain:
       "CAA レコードは、ドメイン名の管理者が、そのドメインのサーバ証明書を発行してよい認証局を DNS に登録しておく仕組みである。認証局は証明書を発行する前に CAA レコードを確認することが義務付けられており、自分が指定されていなければ発行しない。これにより、指定外の認証局からの誤発行や不正な発行を防げる。",
     points: ["CAA はドメイン管理者が設定し、確認するのは認証局（ブラウザではない）。"],
+    figure: CAA,
   },
   {
     source: at(11),
@@ -349,6 +377,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "CASB は、クラウドサービスを利用する組織と、クラウドサービスとの間に置いて、利用状況の可視化、アクセス制御、データ保護、脅威防御などを一元的に行う仕組みである。従業員がどのクラウドサービスをどう使っているかを把握できるので、組織が許可していないクラウドサービスの利用（シャドー IT）を見つけられる。",
+    figure: CASB,
   },
   {
     source: at(12, "選択肢の表を1行ずつの記述に変更"),
@@ -375,6 +404,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SQL インジェクションの根本的な対策は、プレースホルダ（バインド機構）で SQL 文を組み立てることである。特に、SQL 文の構文を確定させてから値を割り当てる静的プレースホルダは、入力値が SQL として解釈される余地がなく、最も安全とされる。",
+    figure: SQL,
   },
   {
     source: at(13),
@@ -438,6 +468,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "OP25B（Outbound Port 25 Blocking）は、ISP の管理下にある動的 IP アドレスの利用者が、ISP のメールサーバを経由せずに外部のメールサーバの 25 番ポートへ直接接続することを禁止する仕組みである。ボットに感染した端末などが大量のスパムメールを直接送り出すことを防ぐ。正規の利用者は、サブミッションポート（587 番）と SMTP-AUTH で ISP のメールサーバに接続して送信する。",
+    figure: OP25B,
   },
   {
     source: at(15),
@@ -467,6 +498,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     points: [
       "最初の 1 回の HTTP アクセスを守るため、主要ブラウザに組み込まれた HSTS プリロードリストもある。",
     ],
+    figure: HSTS,
   },
   {
     source: at(16),
@@ -493,6 +525,17 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "この仕組み（Web 分離、インターネット分離）では、Web サイトの閲覧は DMZ の VDI サーバ上の仮想マシンで行い、PC には画面の映像だけを送る。PC と VDI サーバの間を画面転送プロトコルだけに限れば、Web サイトからダウンロードしたマルウェアが PC に届くことも、PC 内のファイルが仮想マシンを経由して Web サイトにアップロードされることもない。",
+    figure: {
+      type: "sequence",
+      caption: "ブラウザを動かすのはDMZ内の仮想マシン",
+      actors: ["内部PC", "仮想マシン", "Webサイト"],
+      steps: [
+        { from: "内部PC", to: "仮想マシン", label: "キー入力とマウス操作" },
+        { from: "仮想マシン", to: "Webサイト", label: "Webページを要求" },
+        { from: "Webサイト", to: "仮想マシン", label: "コンテンツを返す", dashed: true },
+        { from: "仮想マシン", to: "内部PC", label: "表示した画面だけを転送", dashed: true },
+      ],
+    },
   },
   {
     source: at(17),
@@ -510,6 +553,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "Enhanced Open は、Wi-Fi Alliance が RFC 8110 の OWE（Opportunistic Wireless Encryption）に基づいて規定したもので、パスフレーズなどの認証をせずに接続できる公衆無線 LAN でも、端末とアクセスポイントの間で Diffie-Hellman 鍵交換を行って端末ごとに異なる鍵で通信を暗号化する。従来の認証なしのオープンネットワークでは通信が平文で盗聴されやすかった問題を解決する。",
+    figure: OWE,
   },
   {
     source: at(18),
@@ -536,6 +580,19 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "NFV は、ルータ、ファイアウォール、ロードバランサなど、これまで専用のハードウェアで提供していたネットワーク機能を、汎用サーバ上の仮想マシンで動くソフトウェアとして実現する考え方である。機器の調達や設置を待たずに機能を追加・変更でき、設備コストも抑えられる。ネットワークの制御をソフトウェアで集中して行う SDN とは別の概念だが、組み合わせて使われることが多い。",
+    figure: {
+      type: "diagram",
+      caption: "NFVで共通の基盤に載せられる機能の例",
+      nodes: [
+        { id: "n0", label: "汎用サーバ\n仮想化基盤", col: 0, row: 0.5 },
+        { id: "n1", label: "仮想ルータ", col: 1, row: 0 },
+        { id: "n2", label: "仮想FW", col: 1, row: 1 },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n0", to: "n2" },
+      ],
+    },
   },
   {
     source: at(19),
@@ -553,6 +610,19 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "リンクアグリゲーションは、スイッチ間などを結ぶ複数の物理ポート（リンク）を束ね、1 つの論理的なポートとして扱う技術である（IEEE 802.3ad、LACP など）。帯域を広げられるうえ、1 本のリンクが切れても残りのリンクで通信を続けられるので冗長化にもなる。",
+    figure: {
+      type: "diagram",
+      caption: "リンクアグリゲーションで束ねる単位",
+      nodes: [
+        { id: "n0", label: "物理回線1", col: 0, row: 0 },
+        { id: "n1", label: "物理回線2", col: 0, row: 1 },
+        { id: "n2", label: "論理リンク\n1本", col: 1, row: 0.5, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n2" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(20),
@@ -579,6 +649,17 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "127.0.0.1 はループバックアドレスで、自分自身を指す。このアドレス宛ての通信はネットワークに出ていかず、同じコンピュータ上で動くプログラム同士の通信や、ネットワーク機能の動作確認に使われる。127.0.0.0/8 の範囲全体がループバック用に予約されている。",
+    figure: {
+      type: "sequence",
+      caption: "127.0.0.1宛ての通信は端末の中で折り返す",
+      actors: ["アプリ", "自端末のIP処理", "同じ端末のサーバ"],
+      steps: [
+        { from: "アプリ", to: "自端末のIP処理", label: "127.0.0.1へ送信" },
+        { from: "自端末のIP処理", to: "同じ端末のサーバ", label: "外部の回線を通らずに配送" },
+        { from: "同じ端末のサーバ", to: "自端末のIP処理", label: "応答", dashed: true },
+        { from: "自端末のIP処理", to: "アプリ", label: "アプリに返す", dashed: true },
+      ],
+    },
   },
   {
     source: at(21),
@@ -605,6 +686,15 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "デッドロックは、処理 A がレコード 1 をロックしてレコード 2 を待ち、処理 B がレコード 2 をロックしてレコード 1 を待つ、というように、互いに相手のロックの解放を待って進めなくなる状態である。すべての処理がロックを掛ける順序を同じに決めておけば、このような循環した待ちが生じないので、デッドロックを回避できる。",
+    figure: {
+      type: "table",
+      caption: "二つの処理が互いに待って進めない例",
+      headers: ["処理", "保持中のロック", "次に必要なロック"],
+      rows: [
+        ["A", "行1", "Bが持つ行2"],
+        ["B", "行2", "Aが持つ行1"],
+      ],
+    },
   },
   {
     source: at(22),
@@ -669,6 +759,7 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "テスト駆動開発（TDD）では、まず失敗するテストコードを書き、そのテストに合格する最小限のプログラムを書き、その後でリファクタリングして設計を整える、という短いサイクルを繰り返す。テストを先に書くことで、プログラムに求める振る舞いがはっきりし、変更しても動作を確かめやすくなる。",
+    figure: TDD,
   },
   {
     source: at(24),
@@ -692,6 +783,19 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "ロールフォワードは、バックアップから復元したデータベースに、ログに記録されている更新後コピー（更新後の値）を順に反映させ、障害が起きる直前の状態まで回復させる方法である。ディスク障害などの媒体障害からの回復に使う。逆に、ログの更新前コピーを使って更新を取り消し、トランザクション開始前の状態に戻すのがロールバックである。",
+    figure: {
+      type: "diagram",
+      caption: "確定済みの更新を時間順に再適用する例",
+      nodes: [
+        { id: "n0", label: "保存時\n残高100", col: 0, row: 0 },
+        { id: "n1", label: "入金を反映\n残高130", col: 0, row: 1 },
+        { id: "n2", label: "出金を反映\n残高110", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(25),
@@ -718,5 +822,14 @@ export const SC_R03_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "JIS Q 27001:2014 附属書 A の A.14.2.8「システムセキュリティの試験」は、セキュリティ機能の試験を開発期間中に実施することを求めている。開発期間が終わってから試験をすると、見つかった問題の手戻りが大きくなり、セキュリティ上の欠陥が残ったまま運用に入るおそれもある。そのため、監査人が指摘すべき事項になる。",
+    figure: {
+      type: "flow",
+      caption: "セキュリティ機能の試験時期を監査する",
+      steps: [
+        { actor: "計画", text: "要求と試験項目を対応させる" },
+        { actor: "開発中", text: "機能を試験し、結果と修正の記録を残す" },
+        { actor: "移行前", text: "不具合の是正と再試験を確認する" },
+      ],
+    },
   },
 ];

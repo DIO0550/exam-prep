@@ -1,4 +1,18 @@
 import type { Question, Source } from "../types";
+import {
+  COMMAND,
+  CRYPTORG,
+  DNSSEC,
+  DOT1X,
+  HSTS,
+  IMAPS,
+  MITB,
+  NOTICE,
+  QKD,
+  SAML,
+  SIDE,
+  STP,
+} from "./sc-figures";
 
 /**
  * 情報処理安全確保支援士試験 令和4年度 春期 午前Ⅱ（問1〜問25）。
@@ -69,6 +83,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "パラメータ user の値が「;cat /etc/passwd」になっている。シェルでは「;」でコマンドを区切れるので、CGI プログラムがこの値をシェルに渡すと、本来の処理の後に cat /etc/passwd が実行され、パスワードファイルの内容が表示されてしまう。これは OS コマンドインジェクションを狙った攻撃である。",
+    figure: COMMAND,
   },
   {
     source: at(2),
@@ -95,6 +110,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SAML は、認証結果・属性・認可の情報（アサーション）を XML で表し、異なるドメインのシステム間でやり取りするための OASIS の標準規格である。IdP が発行したアサーションを SP が信頼することで、ドメインをまたいだシングルサインオンを実現できる。",
+    figure: SAML,
   },
   {
     source: at(3),
@@ -112,6 +128,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "サイドチャネル攻撃は、暗号装置の消費電力、処理時間、電磁波、音などの物理的な情報を観測し、そこから暗号鍵などの秘密情報を推定する攻撃である。消費電力を測る電力解析攻撃、処理時間を測るタイミング攻撃などがある。",
+    figure: SIDE,
   },
   {
     source: at(4, "選択肢の分数を1行の式に書き直した"),
@@ -129,6 +146,15 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "パスワードは同じ文字を何度使ってもよく、文字の順序も区別する。1 文字目から n 文字目まで、それぞれ M 通りの文字を選べるので、総数は M × M × … × M ＝ Mⁿ（重複順列）になる。",
+    figure: {
+      type: "calc",
+      caption: "文字を繰り返し使えると各桁の選択肢は減らない",
+      lines: [
+        { expr: "1桁目は M 通り", note: "使用可能な文字から1文字選ぶ" },
+        { expr: "2桁で M × M 通り", note: "同じ文字も選べる" },
+        { expr: "n桁で Mⁿ 通り", note: "Mをn回掛ける" },
+      ],
+    },
   },
   {
     source: at(5),
@@ -195,6 +221,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "量子暗号（量子鍵配送、QKD）は、光子などの量子の性質を使って暗号鍵となる乱数列を共有する技術である。量子の状態は観測すると変化するため、途中で盗聴されると受信側で検知できる。こうして安全に共有した乱数列を、通信のたびに使い捨てる鍵（ワンタイムパッド）として使えば、原理的に解読できない秘匿通信が実現できる。",
+    figure: QKD,
   },
   {
     source: at(7),
@@ -221,6 +248,15 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SECURITY ACTION は、中小企業が IPA の「中小企業の情報セキュリティ対策ガイドライン」に沿って情報セキュリティ対策に取り組むことを自己宣言する制度である。取組の段階に応じて「一つ星」「二つ星」があり、宣言した企業はロゴマークを使える。",
+    figure: {
+      type: "table",
+      caption: "SECURITY ACTIONの自己宣言と第三者認証",
+      headers: ["観点", "自己宣言", "第三者認証"],
+      rows: [
+        ["主体", "取り組む企業自身", "外部の認証機関"],
+        ["示す内容", "対策に取り組む意思", "審査した基準への適合"],
+      ],
+    },
   },
   {
     source: at(8),
@@ -247,6 +283,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "NOTICE（National Operation Towards IoT Clean Environment）は、Mirai のように初期パスワードのままの IoT 機器が乗っ取られる被害を減らすための取組である。NICT がインターネット上の IoT 機器に、容易に推測されるパスワードでログインを試みるなどして、悪用されるおそれのある機器を特定する。その結果を ISP に通知し、ISP が機器の利用者に注意喚起する。",
+    figure: NOTICE,
   },
   {
     source: at(9),
@@ -273,6 +310,19 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "サイバーセキュリティ経営ガイドラインは、経営者がサイバーセキュリティを経営課題として捉え、リーダーシップを発揮して対策を進めるための指針である。Ver 2.0 は、経営者が認識すべき 3 原則と、経営者が情報セキュリティ対策を実施する上での責任者となる担当幹部（CISO など）に指示すべき重要 10 項目で構成されている。",
+    figure: {
+      type: "diagram",
+      caption: "経営ガイドラインVer 2.0での指示の流れ",
+      nodes: [
+        { id: "n0", label: "経営者\n3原則を認識", col: 0, row: 0 },
+        { id: "n1", label: "担当幹部\n重要10項目", col: 0, row: 1 },
+        { id: "n2", label: "各部門\n対策を実施", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(10),
@@ -299,6 +349,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "CRYPTREC（Cryptography Research and Evaluation Committees）は、総務省と経済産業省が中心となり、NICT と IPA が事務局を務める暗号技術の評価プロジェクトである。電子政府などで使う暗号技術の安全性を評価・監視し、CRYPTREC 暗号リストを作成するほか、暗号技術の利用促進や運用面での安全性向上に関する検討を行っている。",
+    figure: CRYPTORG,
   },
   {
     source: at(11),
@@ -325,6 +376,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "MITB 攻撃では、PC のブラウザに入り込んだマルウェアが、利用者がログインした後の送金内容（振込先や金額）をブラウザの中で書き換える。正規のサイトとの暗号化された通信の内側で起きるため、サーバ証明書やログイン認証の強化では防げない。トランザクション署名では、PC とは別のデバイスで取引内容から値を算出して銀行に送るので、銀行側で受け取った取引内容と照合して改ざんを検出できる。",
+    figure: MITB,
   },
   {
     source: at(12),
@@ -405,6 +457,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "DNSSEC では、権威 DNS サーバがゾーンのリソースレコードにデジタル署名を付けて公開する。DNS キャッシュサーバ（フルサービスリゾルバ）は、受け取った応答の署名を上位ゾーンから順にたどった公開鍵で検証し、正当な管理者が登録したもので改ざんされていないことを確認する。キャッシュポイズニングの対策になるが、通信内容を暗号化するものではない。",
+    figure: DNSSEC,
   },
   {
     source: at(14),
@@ -431,6 +484,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "HSTS は、Web サーバが HTTPS の応答に Strict-Transport-Security ヘッダーを付けて、「このサイトには今後、指定した期間（max-age）は HTTPS だけで接続すること」をブラウザに指示する仕組みである。ブラウザは以降、利用者が http:// で入力しても自動的に HTTPS で接続するので、HTTP の通信を狙った中間者攻撃（SSL ストリッピングなど）を防げる。",
+    figure: HSTS,
   },
   {
     source: at(15),
@@ -456,7 +510,19 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
       },
     ],
     explain:
-      "TLS のクライアント認証では、利用者がクライアント証明書（個人認証用のデジタル証明書）と秘密鍵を使って本人であることを示す。証明書と秘密鍵は IC カードや USB トークンにも格納でき、その場合は IC カードを読み取れる PC であればどの PC からでも認証を受けられる。",
+      "TLS のクライアント認証では、利用者がクライアント証明書（個人認証用のデジタル証明書）と秘密鍵を使って本人であることを示す。証明書と秘密鍵は IC カードや USB トークンにも格納でき、対応するカードリーダやソフトウェアのある PC では、秘密鍵をカードの外に出さずにクライアント認証を行える。",
+    figure: {
+      type: "sequence",
+      caption: "証明書を提示しても秘密鍵はカード内に残す構成例",
+      actors: ["ICカード", "PC", "サーバ"],
+      steps: [
+        { from: "サーバ", to: "PC", label: "クライアント認証を要求", dashed: true },
+        { from: "PC", to: "ICカード", label: "署名を依頼", dashed: true },
+        { from: "ICカード", to: "PC", label: "署名結果" },
+        { from: "PC", to: "サーバ", label: "証明書と署名を提示" },
+        { over: ["サーバ"], note: "証明書と署名を検証" },
+      ],
+    },
   },
   {
     source: at(16),
@@ -483,6 +549,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "IMAPS（IMAP over TLS）は、メール受信用の IMAP を TLS で包み、認証情報もメール本文も含めて通信全体を暗号化するプロトコルである（993 番ポート）。同様に POP3 を TLS で包んだものが POP3S（995 番ポート）である。",
+    figure: IMAPS,
   },
   {
     source: at(17),
@@ -509,16 +576,19 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "IEEE 802.1X では、認証を受ける端末をサプリカント、端末の接続を中継して制御する機器をオーセンティケータ、利用者を認証するサーバを認証サーバと呼ぶ。無線 LAN では、PC がサプリカント、アクセスポイントがオーセンティケータになる。アクセスポイントは RADIUS クライアントとして RADIUS サーバ（認証サーバ）に認証を依頼し、その結果に従って PC の接続を許可または拒否する。",
-    figure: {
-      type: "table",
-      caption: "IEEE 802.1X と RADIUS での各機器の役割",
-      headers: ["機器", "IEEE 802.1X での役割", "RADIUS での役割"],
-      rows: [
-        ["PC", "サプリカント", "（使わない）"],
-        ["アクセスポイント", "オーセンティケータ", "RADIUS クライアント"],
-        ["利用者認証情報を管理するサーバ", "認証サーバ", "RADIUS サーバ"],
-      ],
-    },
+    figure: [
+      {
+        type: "table",
+        caption: "IEEE 802.1X と RADIUS での各機器の役割",
+        headers: ["機器", "IEEE 802.1X での役割", "RADIUS での役割"],
+        rows: [
+          ["PC", "サプリカント", "（使わない）"],
+          ["アクセスポイント", "オーセンティケータ", "RADIUS クライアント"],
+          ["利用者認証情報を管理するサーバ", "認証サーバ", "RADIUS サーバ"],
+        ],
+      },
+      DOT1X,
+    ],
   },
   {
     source: at(18),
@@ -533,6 +603,15 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "無線 LAN では、送信中に他の端末の信号と衝突したかどうかを検出するのが難しい。そこで CSMA/CA（Carrier Sense Multiple Access with Collision Avoidance）では、送信前に通信路が空いているかを確認し、さらにランダムな時間待ってから送信することで、衝突をできるだけ避ける。",
+    figure: {
+      type: "flow",
+      caption: "無線LANのCSMA/CAで衝突の確率を下げる",
+      steps: [
+        { actor: "確認", text: "先に送信している端末がいないかを調べる" },
+        { actor: "待機", text: "必要な待ち時間とランダムな待機を設ける" },
+        { actor: "送信", text: "条件が整ったらフレームを送る" },
+      ],
+    },
   },
   {
     source: at(19),
@@ -550,6 +629,17 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "SNTP（Simple Network Time Protocol）は、時刻同期のためのプロトコルである NTP を簡略化したもので、PC などのクライアントがタイムサーバから時刻を取得して時計を合わせるのに使われる。ログの時刻をそろえることは、インシデント調査でも重要である。",
+    figure: {
+      type: "sequence",
+      caption: "SNTPで複数の機器のログ時刻をそろえる例",
+      actors: ["PC", "時刻サーバ", "業務サーバ"],
+      steps: [
+        { from: "PC", to: "時刻サーバ", label: "時刻を照会" },
+        { from: "時刻サーバ", to: "PC", label: "時刻情報", dashed: true },
+        { from: "業務サーバ", to: "時刻サーバ", label: "同じ基準を照会", dashed: true },
+        { from: "時刻サーバ", to: "業務サーバ", label: "時刻情報" },
+      ],
+    },
   },
   {
     source: at(20),
@@ -573,6 +663,7 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "レイヤ 2 スイッチで経路をループ状に冗長化すると、ブロードキャストフレームが回り続けるブロードキャストストームが起きる。スパニングツリープロトコル（STP）は、スイッチ同士で情報（BPDU）を交換し、一部のポートをブロッキング状態にして論理的にループのない木構造を作る。障害時にはブロッキングしていたポートを使って経路を切り替える。",
+    figure: STP,
   },
   {
     source: at(21),
@@ -599,6 +690,19 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "データリネージ（データの系譜）は、データがどの業務システムで発生し、どのような抽出・変換・加工（ETL）を経てデータウェアハウスに格納されたかという、データの来歴を示すメタデータである。データの出どころを確かめたり、元データに障害があったときにどこまで影響が及ぶかを調べたりするのに使う。",
+    figure: {
+      type: "diagram",
+      caption: "データリネージでは集計値から元データまでたどれる",
+      nodes: [
+        { id: "n0", label: "店舗別の\n売上明細", col: 0, row: 0 },
+        { id: "n1", label: "返品を除外\n店舗別に集計", col: 0, row: 1 },
+        { id: "n2", label: "月次レポート", col: 0, row: 2, tone: "accent" },
+      ],
+      edges: [
+        { from: "n0", to: "n1" },
+        { from: "n1", to: "n2" },
+      ],
+    },
   },
   {
     source: at(22),
@@ -619,6 +723,15 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "フールプルーフは、人が誤った操作や入力をしても、システムが異常な動作をしたり止まったりしないようにする設計である。入力値を検査して誤りを知らせ、正しい入力を促すのはその代表例である。フェールセーフ、フェールソフト、フォールトトレランスは、いずれもシステムの構成要素が故障したときの考え方である。",
+    figure: {
+      type: "table",
+      caption: "誤操作への備えと故障への備えを区別する",
+      headers: ["設計", "想定", "例"],
+      rows: [
+        ["フールプルーフ", "人が誤る", "逆向きには差せない端子"],
+        ["フェールセーフ", "機器が故障する", "異常時に安全停止"],
+      ],
+    },
   },
   {
     source: at(23),
@@ -636,6 +749,15 @@ export const SC_R04_HARU_AM2: [Question, ...Question[]] = [
     ],
     explain:
       "JIS X 0160 は、ソフトウェアの企画から廃棄までに必要なプロセスを定めた規格である。すべてのプロジェクトにそのまま当てはめるのではなく、プロジェクトの規模や特性に応じてプロセスを修正したり新しく定義したりして使う。これを修整（テーラリング）という。",
+    figure: {
+      type: "flow",
+      caption: "テーラリングでプロジェクトに合う手順を作る",
+      steps: [
+        { actor: "目的", text: "必要な成果を明確にする" },
+        { actor: "選択", text: "標準のプロセスから必要な部分を選ぶ" },
+        { actor: "修整", text: "規模や特性に応じて手順を変更または追加する" },
+      ],
+    },
   },
   {
     source: at(24),

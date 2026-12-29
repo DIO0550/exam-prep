@@ -319,6 +319,16 @@ describe("問題データ", () => {
     }
   });
 
+  it("支援士の午前Ⅰ・Ⅱは原本の画像とは別に解説と図表を持つ", () => {
+    for (const set of QUESTION_SETS) {
+      if (set.exam !== "SC1" && set.exam !== "SC") continue;
+      for (const question of set.questions) {
+        expect(question.explain?.trim(), nameOf(question)).toBeTruthy();
+        expect(figuresOf(question).length, nameOf(question)).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("JSTQB の模擬試験は 40 問で、章の配分が本試験と同じ", () => {
     // 本試験（Foundation Level・40 問）の章配分に合わせてある。書き足したときに
     // 1 章だけ増えて、本番と違う配分の模擬試験にならないよう数えて押さえておく。
